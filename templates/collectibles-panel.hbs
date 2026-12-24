@@ -190,7 +190,7 @@
                                 <div class="bcol-row-title-line">
                                     <h4 class="bcol-row-title">{{row.itemName}}</h4>
                                     {{#if row.isSoulheart}}<span class="bcol-tier-badge {{row.tierClass}}">{{row.tierLabel}}</span>{{/if}}
-                                    {{#if row.phantomName}}<span class="bcol-phantom-badge"><i class="fa-solid fa-ghost" inert></i> {{row.phantomName}}</span>{{/if}}
+                                    {{#if row.memoryLabel}}<span class="bcol-phantom-badge"><i class="fa-solid fa-ghost" inert></i> {{row.memoryLabel}}</span>{{/if}}
                                     <span class="bcol-status-pill status-{{row.status}}">{{row.statusLabel}}</span>
                                 </div>
                                 <div class="bcol-row-meta">
@@ -301,44 +301,43 @@
                 </header>
                 <div class="bcol-phantom-cells">
                     {{#each phantom.cells as |cell|}}
-                    {{#if cell}}
-                    <div class="bcol-phantom-cell status-{{cell.status}}{{#if cell.isFound}} is-found{{/if}}" data-bcol-row="{{cell.id}}">
+                    <div class="bcol-phantom-cell tier-cell {{cell.tierClass}}{{#if cell.isDone}} status-used is-used{{/if}}{{#if cell.isCurrent}} is-current{{/if}}{{#if cell.isFuture}} is-future{{/if}}"{{#if cell.usedRowId}} data-bcol-row="{{cell.usedRowId}}"{{/if}}>
                         <div class="bcol-cell-head">
                             <span class="bcol-tier-badge {{cell.tierClass}}">{{cell.tierLabel}}</span>
                             <span class="bcol-cell-hp">{{cell.hpLabel}}</span>
                         </div>
-                        <div class="bcol-cell-area">{{{cell.areaLink}}}</div>
+                        {{#if cell.isDone}}
+                        <div class="bcol-cell-area">{{{cell.usedAreaLink}}}</div>
                         <div class="bcol-cell-status">
-                            <span class="bcol-status-pill status-{{cell.status}}">{{cell.statusLabel}}</span>
-                            {{#if cell.carrierName}}<span class="bcol-carrier-name"><i class="fa-solid fa-user" inert></i> {{cell.carrierName}}</span>{{/if}}
+                            <span class="bcol-status-pill status-used">{{cell.usedStatusLabel}}</span>
                         </div>
                         <div class="bcol-cell-actions">
-                            {{#if cell.canMarkFound}}
-                            <button type="button" class="bcol-btn small" data-bcol-action="mark-found" data-item-id="{{cell.id}}">
-                                <i class="fa-solid fa-hand" inert></i> {{localize "BOB_COLLECTIBLES.Actions.MarkFound"}}
-                            </button>
-                            {{/if}}
-                            {{#if cell.isFound}}
-                            <label class="bcol-carrier">
-                                <i class="fa-solid fa-user" inert></i>
-                                <span class="visually-hidden">{{localize "BOB_COLLECTIBLES.Carrier.Label"}}</span>
-                                <select data-bcol-carrier data-item-id="{{cell.id}}">
-                                    {{#each cell.carrierOptions as |option|}}
-                                    <option value="{{option.id}}"{{#if option.selected}} selected{{/if}}>{{option.name}}</option>
-                                    {{/each}}
-                                </select>
-                            </label>
-                            {{#if cell.canUse}}
-                            <button type="button" class="bcol-btn small primary" data-bcol-action="use-soulheart" data-item-id="{{cell.id}}">
-                                <i class="fa-solid fa-wand-sparkles" inert></i> {{localize "BOB_COLLECTIBLES.Actions.Use"}}
-                            </button>
-                            {{/if}}
-                            {{#if cell.useBlockedHint}}<span class="bcol-hint-block"><i class="fa-solid fa-circle-info" inert></i> {{cell.useBlockedHint}}</span>{{/if}}
-                            {{/if}}
-                            {{#if cell.isUsed}}<span class="bcol-done-text"><i class="fa-solid fa-circle-check" inert></i> {{cell.usedSummary}}</span>{{/if}}
+                            <span class="bcol-done-text"><i class="fa-solid fa-circle-check" inert></i> {{cell.usedSummary}}</span>
                         </div>
+                        {{else}}
+                        {{#if cell.isCurrent}}
+                        {{#if cell.hasCandidates}}
+                        <div class="bcol-cell-candidates">
+                            {{#each cell.candidates as |candidate|}}
+                            <div class="bcol-cell-candidate" data-bcol-row="{{candidate.id}}">
+                                <div class="bcol-cell-candidate-info">
+                                    <div class="bcol-cell-area">{{{candidate.areaLink}}}</div>
+                                    {{#if candidate.carrierName}}<span class="bcol-carrier-name"><i class="fa-solid fa-user" inert></i> {{candidate.carrierName}}</span>{{/if}}
+                                </div>
+                                <button type="button" class="bcol-btn small primary" data-bcol-action="use-soulheart-on-phantom" data-item-id="{{candidate.id}}" data-phantom-key="{{candidate.phantomKey}}" data-tooltip aria-label="{{candidate.useTooltip}}">
+                                    <i class="fa-solid fa-wand-sparkles" inert></i> {{localize "BOB_COLLECTIBLES.Actions.Use"}}
+                                </button>
+                            </div>
+                            {{/each}}
+                        </div>
+                        {{else}}
+                        <p class="bcol-cell-empty"><i class="fa-solid fa-circle-info" inert></i> {{cell.emptyHint}}</p>
+                        {{/if}}
+                        {{else}}
+                        <p class="bcol-cell-locked"><i class="fa-solid fa-lock" inert></i> {{cell.lockedHint}}</p>
+                        {{/if}}
+                        {{/if}}
                     </div>
-                    {{/if}}
                     {{/each}}
                 </div>
             </article>

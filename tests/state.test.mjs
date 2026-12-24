@@ -88,7 +88,9 @@ test("normalization drops invalid statuses, keeps null timestamps, and clears mi
       "artwork:1": {status: "returned", returnedBy: "actorA", updatedAt: null},
       "gear:1": {status: "not-a-status"},
       "remnant:1": {status: "hidden", carrierId: "actorA"},
-      "soulheart:angelic": {status: "used", usedFor: {type: "defy-charg"}}
+      "soulheart:angelic": {status: "used", usedFor: {type: "defy-charg"}},
+      "soulheart:mordimus:standard": {status: "used", usedFor: {type: "phantom", phantomKey: "dast", tier: "standard", hp: 1}},
+      "soulheart:dast:greater": {status: "used", usedFor: {type: "phantom", phantomKey: "not-a-phantom", tier: "greater", hp: 99}}
     },
     remnants: {combined: true, combinedAt: null, sacrificed: true},
     boons: {
@@ -105,6 +107,9 @@ test("normalization drops invalid statuses, keeps null timestamps, and clears mi
   assert.equal(state.items["gear:1"].status, "unknown");
   assert.equal(state.items["remnant:1"].carrierId, null);
   assert.equal(state.items["soulheart:angelic"].usedFor.type, "defy-charg");
+  assert.equal(state.items["soulheart:mordimus:standard"].usedFor.phantomKey, "dast");
+  assert.equal(state.items["soulheart:dast:greater"].usedFor.phantomKey, "dast");
+  assert.equal(state.items["soulheart:dast:greater"].usedFor.hp, 2);
   assert.equal(state.remnants.combined, true);
   assert.equal(state.remnants.combinedAt, null);
   assert.equal(state.remnants.sacrificed, true);
@@ -116,36 +121,78 @@ test("normalization drops invalid statuses, keeps null timestamps, and clears mi
   assert.equal(state.undo.label, "x");
 });
 
-test("soulheart use enforces phantom rank and soulheart tier order", () => {
+test("rank-up soulhearts can target any phantom at the required rank", () => {
   const state = createEmptyState(catalog, {migrated: true});
-  const key = PHANTOM_KEYS[0];
-  const standardId = phantomId(key, "standard");
-  const greaterId = phantomId(key, "greater");
-  const majorId = phantomId(key, "major");
-  assert.equal(getSoulheartUse(catalog, state, standardId).ok, false);
+  const [keyA, keyB, keyC] = PHANTOM_KEYS;
+  const standardA = phantomId(keyA, "standard");
+  const greaterC = phantomId(keyC, "greater");
+  const majorA = phantomId(keyA, "major");
 
-  for (const id of [standardId, greaterId, majorId]) {
-    state.items[id].status = "found";
-    state.items[id].carrierId = "actorA";
-  }
-  let use = getSoulheartUse(catalog, state, standardId);
+  state.items[greaterC].status = "found";
+  state.items[greaterC].carrierId = "actorA";
+  let use = getSoulheartUse(catalog, state, greaterC);
+  assert.equal(use.ok, false);
+  assert.equal(use.reason, "no-eligible-phantom");
+  assert.equal(use.requiredRank, 1);
+  assert.deepEqual(use.targets, []);
+  use = getSoulheartUse(catalog, state, greaterC, keyB);
+  assert.equal(use.ok, false);
+  assert.equal(use.reason, "wrong-tier");
+  assert.equal(use.currentRank, 0);
+
+  state.items[standardA].status = "found";
+  state.items[standardA].carrierId = "actorA";
+  use = getSoulheartUse(catalog, state, standardA);
   assert.equal(use.ok, true);
   assert.equal(use.type, "phantom");
   assert.equal(use.hp, 1);
-  use = getSoulheartUse(catalog, state, greaterId);
-  assert.equal(use.ok, false);
-  assert.equal(use.reason, "wrong-tier");
-  assert.equal(use.expectedTier, "standard");
-
-  state.items[standardId].status = "used";
-  state.items[standardId].usedFor = {type: "phantom", phantomKey: key, tier: "standard", hp: 1};
-  use = getSoulheartUse(catalog, state, greaterId);
+  assert.equal(use.requiredRank, 0);
+  assert.equal(use.targets.length, PHANTOM_KEYS.length);
+  use = getSoulheartUse(catalog, state, standardA, keyB);
   assert.equal(use.ok, true);
-  assert.equal(use.currentRank, 1);
-  assert.equal(use.nextRank, 2);
-  use = getSoulheartUse(catalog, state, majorId);
+  assert.equal(use.targetKey, keyB);
+  assert.equal(use.currentRank, 0);
+  assert.equal(use.nextRank, 1);
+  use = getSoulheartUse(catalog, state, standardA, "missing");
   assert.equal(use.ok, false);
-  assert.equal(use.expectedTier, "greater");
+  assert.equal(use.reason, "invalid-target");
+
+  // Memory names keyA, but the soulheart is spent on keyB.
+  state.items[standardA].status = "used";
+  state.items[standardA].usedFor = {type: "phantom", phantomKey: keyB, tier: "standard", hp: 1};
+  let derived = deriveState(catalog, state);
+  assert.equal(derived.phantoms[keyA].rank, 0);
+  assert.equal(derived.phantoms[keyB].rank, 1);
+  assert.equal(derived.phantoms[keyB].hpBonus, 1);
+  assert.equal(derived.phantoms[keyB].usedByTier.standard, standardA);
+  assert.equal(derived.rankUp.hpBonus, 1);
+
+  // Greater soulheart with keyC's memory can now bolster keyB at rank 1.
+  use = getSoulheartUse(catalog, state, greaterC);
+  assert.equal(use.ok, true);
+  assert.deepEqual(use.targets, [keyB]);
+  assert.equal(getSoulheartUse(catalog, state, greaterC, keyA).ok, false);
+  assert.equal(getSoulheartUse(catalog, state, greaterC, keyB).ok, true);
+  state.items[greaterC].status = "used";
+  state.items[greaterC].usedFor = {type: "phantom", phantomKey: keyB, tier: "greater", hp: 2};
+
+  // Major soulheart with keyA's memory can bolster keyB at rank 2.
+  state.items[majorA].status = "found";
+  state.items[majorA].carrierId = "actorA";
+  use = getSoulheartUse(catalog, state, majorA);
+  assert.equal(use.ok, true);
+  assert.equal(use.requiredRank, 2);
+  assert.deepEqual(use.targets, [keyB]);
+  assert.equal(getSoulheartUse(catalog, state, majorA, keyC).ok, false);
+  assert.equal(getSoulheartUse(catalog, state, majorA, keyB).ok, true);
+  state.items[majorA].status = "used";
+  state.items[majorA].usedFor = {type: "phantom", phantomKey: keyB, tier: "major", hp: 3};
+  derived = deriveState(catalog, state);
+  assert.equal(derived.phantoms[keyA].rank, 0);
+  assert.equal(derived.phantoms[keyB].rank, 3);
+  assert.equal(derived.phantoms[keyB].hpBonus, 6);
+  assert.equal(derived.phantoms[keyB].nextTier, null);
+  assert.equal(derived.rankUp.used, 3);
 });
 
 test("phantom ranks and bonus HP derive from used rank-up soulhearts", () => {
@@ -264,5 +311,6 @@ test("small helpers report rank-up rows and next tiers", () => {
   assert.equal(getNextTier(2), "major");
   assert.equal(getNextTier(3), null);
   assert.equal(isRankUpRow(catalog.byId[phantomId(PHANTOM_KEYS[0], "standard")]), true);
+  assert.equal(isRankUpRow(makeRow("soulheart", "soulheart:no-memory", {tier: "major", phantomKey: null})), true);
   assert.equal(isRankUpRow(catalog.byId["soulheart:pure-art"]), false);
 });

@@ -66,10 +66,16 @@ function uniqueStringArray(value) {
 function normalizeUsedFor(row, value) {
   if (!value || typeof value !== "object") return null;
   if (row.category === "soulheart") {
-    if (["standard", "greater", "major"].includes(row.tier) && row.phantomKey) {
+    if (RANK_TIERS.includes(row.tier) && (!value.type || value.type === "phantom")) {
+      const targetKey = PHANTOM_KEYS.includes(value.phantomKey)
+        ? value.phantomKey
+        : PHANTOM_KEYS.includes(row.phantomKey)
+          ? row.phantomKey
+          : null;
+      if (!targetKey) return null;
       return {
         type: "phantom",
-        phantomKey: row.phantomKey,
+        phantomKey: targetKey,
         tier: row.tier,
         hp: TIERS[row.tier]?.hp ?? 0
       };
@@ -224,7 +230,7 @@ export function getTierInfo(tier) {
 }
 
 export function isRankUpRow(row) {
-  return row?.category === "soulheart" && RANK_TIERS.includes(row.tier) && Boolean(row.phantomKey);
+  return row?.category === "soulheart" && RANK_TIERS.includes(row.tier);
 }
 
 /**
@@ -307,25 +313,32 @@ export function deriveState(catalog, state) {
     rank: 0,
     hpBonus: 0,
     nextTier: null,
-    rankUps: {}
+    usedByTier: {}
   }]));
 
   for (const row of rows) {
     if (row.category !== "soulheart") continue;
-    const status = itemState(row).status;
+    const item = itemState(row);
+    const status = item.status;
     if (isRankUpRow(row)) {
       rankUp.total += 1;
       rankUp.maxHp += TIERS[row.tier]?.hp ?? 0;
       if (status === "unknown") rankUp.unknown += 1;
       if (status === "found") rankUp.found += 1;
-      const phantom = phantoms[row.phantomKey];
-      if (phantom) {
-        phantom.rankUps[row.tier] = {rowId: row.id, status};
-        if (status === "used") {
-          rankUp.used += 1;
-          rankUp.hpBonus += TIERS[row.tier]?.hp ?? 0;
+      if (status === "used") {
+        const hp = TIERS[row.tier]?.hp ?? 0;
+        // The phantom named in the soulheart's memory is flavor only. Rule-wise,
+        // any Maiserene phantom of the required rank can be bolstered.
+        const targetKey = PHANTOM_KEYS.includes(item.usedFor?.phantomKey)
+          ? item.usedFor.phantomKey
+          : row.phantomKey;
+        const phantom = phantoms[targetKey];
+        rankUp.used += 1;
+        rankUp.hpBonus += hp;
+        if (phantom) {
           phantom.rank += 1;
-          phantom.hpBonus += TIERS[row.tier]?.hp ?? 0;
+          phantom.hpBonus += hp;
+          if (!phantom.usedByTier[row.tier]) phantom.usedByTier[row.tier] = row.id;
         }
       }
     } else if (row.tier === "pure") {
@@ -401,9 +414,12 @@ export function deriveState(catalog, state) {
 }
 
 /**
- * Validate whether a found soulheart can be used and on what.
+ * Validate whether a found soulheart can be used and on which phantoms.
+ * Rank-up soulhearts require a Maiserene phantom at the rank matching the
+ * soulheart's tier, regardless of which phantom its memory mentions. Pass
+ * `targetKey` to validate a specific phantom as the target.
  */
-export function getSoulheartUse(catalog, state, itemId) {
+export function getSoulheartUse(catalog, state, itemId, targetKey = null) {
   const row = catalog?.byId?.[itemId];
   if (!row || row.category !== "soulheart") return {ok: false, reason: "not-soulheart"};
   const item = state.items?.[itemId];
@@ -419,20 +435,38 @@ export function getSoulheartUse(catalog, state, itemId) {
     };
   }
   if (!isRankUpRow(row)) return {ok: false, reason: "invalid-tier"};
-  const phantom = derived.phantoms[row.phantomKey];
-  const expectedTier = phantom?.nextTier ?? null;
-  const enabled = Boolean(expectedTier) && expectedTier === row.tier && phantom.rank < 3;
-  return {
-    ok: enabled,
+  const tierInfo = TIERS[row.tier];
+  const requiredRank = tierInfo.rank;
+  const hp = tierInfo.hp;
+  const phantomKeys = PHANTOM_KEYS.filter((key) => Boolean(derived.phantoms?.[key]));
+  const targets = phantomKeys.filter((key) => derived.phantoms[key].rank === requiredRank);
+  const allComplete = phantomKeys.length > 0 && phantomKeys.every((key) => derived.phantoms[key].rank >= 3);
+  const result = {
     type: "phantom",
     tier: row.tier,
-    phantomKey: row.phantomKey,
-    hp: TIERS[row.tier]?.hp ?? 0,
-    expectedTier,
-    currentRank: phantom?.rank ?? 0,
-    nextRank: Math.min(3, (phantom?.rank ?? 0) + 1),
-    reason: enabled ? null : expectedTier ? "wrong-tier" : "rank-complete"
+    hp,
+    requiredRank,
+    nextRank: requiredRank + 1,
+    targets,
+    allComplete
   };
+  if (targetKey != null) {
+    const key = String(targetKey);
+    const currentRank = phantomKeys.includes(key) ? derived.phantoms[key].rank : null;
+    if (currentRank == null) {
+      return {...result, ok: false, reason: "invalid-target", targetKey: key, currentRank: null};
+    }
+    const matches = currentRank === requiredRank;
+    return {
+      ...result,
+      ok: matches,
+      reason: matches ? null : "wrong-tier",
+      targetKey: key,
+      currentRank
+    };
+  }
+  const ok = targets.length > 0;
+  return {...result, ok, reason: ok ? null : "no-eligible-phantom"};
 }
 
 /** Count table rows per category for validation. */

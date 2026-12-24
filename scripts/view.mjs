@@ -150,8 +150,8 @@ export function buildView({
     const tierInfo = getTierInfo(row.tier);
     const status = item.status;
     const isRankUp = isRankUpRow(row);
-    const phantomKey = row.phantomKey ?? null;
-    const phantomName = phantomKey ? phantomNames[phantomKey] ?? phantomKey : "";
+    const memoryKey = row.phantomKey ?? null;
+    const memoryName = memoryKey ? phantomNames[memoryKey] ?? memoryKey : "";
     const view = {
       id: row.id,
       category: row.category,
@@ -187,8 +187,13 @@ export function buildView({
       isRankUp,
       isPure: row.tier === "pure",
       isAngelic: row.tier === "angelic",
-      phantomKey,
-      phantomName,
+      phantomKey: memoryKey,
+      phantomName: memoryName,
+      memoryKey,
+      memoryName,
+      memoryLabel: memoryName ? fmt("Rows.MemoryOf", {phantom: memoryName}) : "",
+      usedTargetKey: null,
+      usedTargetName: "",
       canMarkFound: false,
       canUse: false,
       useBlockedHint: "",
@@ -211,19 +216,22 @@ export function buildView({
       if (isRankUp) {
         view.canMarkFound = status === "unknown";
         view.canUse = status === "found" && useInfo.ok;
-        view.useLabel = fmt("Actions.UseOnPhantom", {phantom: phantomName});
+        view.useLabel = loc("Actions.UseSoulheart");
         if (status === "found" && !useInfo.ok) {
-          if (!useInfo.expectedTier) {
-            view.useBlockedHint = loc("Rows.PhantomComplete");
-          } else if (useInfo.expectedTier !== row.tier) {
-            view.useBlockedHint = fmt("Rows.NeedsEarlierTier", {
-              phantom: phantomName,
-              tier: loc(TIERS[useInfo.expectedTier].labelKey)
-            });
-          }
+          view.useBlockedHint = useInfo.allComplete
+            ? loc("Rows.AllPhantomsComplete")
+            : fmt("Rows.NeedsPhantomRank", {rank: useInfo.requiredRank ?? 0});
         }
         if (status === "used") {
-          view.usedSummary = fmt("Rows.UsedOnPhantom", {phantom: phantomName, hp: TIERS[row.tier].hp});
+          const targetKey = PHANTOM_KEYS.includes(item.usedFor?.phantomKey)
+            ? item.usedFor.phantomKey
+            : memoryKey;
+          const targetName = targetKey ? phantomNames[targetKey] ?? targetKey : "";
+          view.usedTargetKey = targetKey;
+          view.usedTargetName = targetName;
+          view.usedSummary = targetName
+            ? fmt("Rows.UsedOnPhantom", {phantom: targetName, hp: TIERS[row.tier].hp})
+            : "";
         }
       } else if (row.tier === "pure") {
         const unlocked = row.unlock === "artwork" ? derived.artwork.complete : derived.gear.complete;
@@ -304,6 +312,7 @@ export function buildView({
         row.chapterLabel,
         row.tier ? loc(TIERS[row.tier].labelKey) : "",
         row.phantomKey ? phantomNames[row.phantomKey] : "",
+        view.usedTargetName,
         view.statusLabel
       ].join(" ").toLowerCase();
       if (!haystack.includes(searchNeedle)) return false;
@@ -402,23 +411,62 @@ export function buildView({
       : ""
   };
 
+  const rankUpRows = (catalog.items ?? []).filter((row) => isRankUpRow(row));
   const phantomRows = PHANTOM_KEYS.map((key) => {
     const phantom = derived.phantoms[key];
+    const phantomName = phantomNames[key] ?? key;
     const rescued = Boolean(campaign?.areas?.shore?.phantoms?.[key]?.rescued);
     const cells = RANK_TIERS.map((tier) => {
-      const row = (catalog.items ?? []).find((candidate) => isRankUpRow(candidate) && candidate.phantomKey === key && candidate.tier === tier);
-      const view = row ? rowsById[row.id] : null;
-      if (!view) return null;
+      const tierInfo = TIERS[tier];
+      const requiredRank = tierInfo.rank;
+      const nextRank = requiredRank + 1;
+      const hp = tierInfo.hp;
+      const isDone = phantom.rank >= nextRank;
+      const isCurrent = phantom.rank === requiredRank;
+      const isFuture = phantom.rank < requiredRank;
+      const usedRowId = phantom.usedByTier?.[tier] ?? null;
+      const usedView = usedRowId ? rowsById[usedRowId] : null;
+      const candidates = isCurrent
+        ? rankUpRows
+          .filter((row) => row.tier === tier && state.items?.[row.id]?.status === "found")
+          .map((row) => {
+            const candidate = rowsById[row.id];
+            return {
+              id: row.id,
+              areaLink: candidate.areaLink,
+              carrierName: candidate.carrierName,
+              memoryLabel: candidate.memoryLabel,
+              phantomKey: key,
+              targetName: phantomName,
+              useTooltip: fmt("Actions.UseOnPhantom", {phantom: phantomName})
+            };
+          })
+        : [];
       return {
-        ...view,
-        tierOrder: TIERS[tier].rank + 1,
-        rankReady: phantom.rank === TIERS[tier].rank,
-        hpLabel: fmt("Phantoms.HpPerPc", {hp: TIERS[tier].hp})
+        tier,
+        tierLabel: loc(tierInfo.labelKey),
+        tierClass: `tier-${tier}`,
+        hpLabel: fmt("Phantoms.HpPerPc", {hp}),
+        requiredRank,
+        nextRank,
+        isDone,
+        isCurrent,
+        isFuture,
+        usedRowId: isDone ? usedRowId : null,
+        usedAreaLink: isDone ? usedView?.areaLink ?? "" : "",
+        usedStatusLabel: isDone ? loc("Statuses.soulheart.used") : "",
+        usedSummary: isDone ? fmt("Rows.UsedOnPhantom", {phantom: phantomName, hp}) : "",
+        candidates,
+        hasCandidates: candidates.length > 0,
+        emptyHint: isCurrent && candidates.length === 0
+          ? fmt("Phantoms.NoCarriedTier", {tier: loc(tierInfo.labelKey).toLowerCase()})
+          : "",
+        lockedHint: isFuture ? fmt("Phantoms.ReachRankFirst", {rank: requiredRank}) : ""
       };
     });
     return {
       key,
-      name: phantomNames[key] ?? key,
+      name: phantomName,
       rank: phantom.rank,
       hpBonus: phantom.hpBonus,
       rescued,

@@ -24,7 +24,7 @@ The stock tab only stores four numbers. This module tracks the individual entrie
 
 ![Phantom soulheart board with rank pips and soulheart cells](docs/images/phantoms.png)
 
-*The **Phantoms** view: rank pips, tier cells, carrier assignment, and soulheart use controls.*
+*The **Phantoms** view: rank pips, per-phantom rank steps, carried soulheart choices for the next step, and use controls.*
 
 ![Ending readiness cards and divine boon tracking](docs/images/endings.png)
 
@@ -44,10 +44,12 @@ Screenshots use illustrative sample data rendered with the module's UI. Journal-
 
 ### Soulhearts and phantoms
 
-The **Phantoms** view presents each of the six Maiserene phantoms as a three-cell board (standard, greater, major):
+The **Phantoms** view presents each of the six Maiserene phantoms as a three-step board (standard, greater, major):
 
-- A soulheart can only advance its matching phantom when that phantom is at the required rank (standard for rank 0→1, greater for 1→2, major for 2→3).
-- Using a soulheart is confirmed first. On confirmation, the module consumes a tagged physical soulheart from the carrier, advances the phantom, and updates the party's vitality effect.
+- The phantom described in a soulheart's GM note is shown as a **Memory of …** label. It is informational only; it does not restrict which phantom the soulheart can bolster.
+- Any found standard soulheart can bolster any Maiserene phantom currently at rank 0, any greater soulheart any phantom at rank 1, and any major soulheart any phantom at rank 2. Standard advances 0→1 (+1 max HP per PC), greater 1→2 (+2), and major 2→3 (+3).
+- Using a soulheart is confirmed first; the dialog lets you choose any phantom at the required rank (the remembered phantom is preselected when eligible). On confirmation, the module consumes a tagged physical soulheart from the carrier, advances the chosen phantom, and updates the party's vitality effect.
+- The Phantoms board shows which soulheart completed each step and lists carried soulhearts available for a phantom's next step. A phantom can only be advanced one step at a time.
 - **Soulheart Vitality** is a PF2e effect containing a `FlatModifier` for maximum HP (+1, +2, or +3 per rank-up; maximum +36). It is created or updated on every party member and applied to replacement PCs when they join the party.
 - Pure soulhearts are separate. A pure soulheart becomes available when its matching 13/13 collection (artwork or gears) is completed. It can be used for **Restore Life** (with an optional target note) or kept in the ledger. It never counts toward phantom bonus HP.
 - The angelic soulheart can only be used for **Defy Charg** once the angelic soulheart is held, both locations are restored, and Caydserris is marked defeated.
@@ -90,7 +92,7 @@ With **Track pickups from source piles** enabled (default):
 - Removing a tagged item without moving it elsewhere clears its carrier. Moving a tagged item to another actor updates the carrier. Items tagged by the module remain identifiable even when several items share the same name.
 - Source piles that were emptied while the GM was offline are detected on world load and marked found for review. **Tracker tools → Scan source piles for pickups** reruns this check manually.
 - The source-actor mapping is stored per world once discovered, so moving items out of their piles does not break later discovery.
-- You can also drag a party character or an item from a character's inventory onto a ledger row or phantom cell to mark it found, assign the carrier, and tag the item.
+- You can also drag a party character or an item from a character's inventory onto a ledger row to mark it found, assign the carrier, and tag the item. Carried soulheart rows shown on the Phantoms board also accept character and item drops.
 - If an entry was already completed in the ledger before the physical item is picked up, the physical pickup is ignored rather than reopening the entry.
 
 ### Safety and tools

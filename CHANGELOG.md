@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 - 2026-12-24
+
+- Rank-up soulhearts now follow the Soulheart rules: any standard, greater, or major soulheart can bolster any Maiserene phantom currently at rank 0, 1, or 2. The phantom named in a soulheart's memory is informational only.
+- Added target-phantom selection to the Use Soulheart dialog and a blocked hint when no phantom is at the required rank.
+- Reworked the Phantoms board into per-phantom rank steps showing which soulheart completed each step and listing carried soulhearts available for the next step.
+- Preserved existing saved progress and legacy-import assignments.
+
 ## 1.0.1 - 2026-12-24
 
 - Kept the Collectibles panel at the correct height when the Campaign Manager is detached into its own window.

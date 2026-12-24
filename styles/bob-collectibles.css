@@ -1294,6 +1294,57 @@
   max-width: none;
 }
 
+.bob-collectibles .bcol-phantom-cell.is-current {
+  border-color: #d4ac54;
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 39, 0.18);
+}
+
+.bob-collectibles .bcol-phantom-cell.is-future {
+  background: rgba(246, 241, 231, 0.55);
+  border-style: dashed;
+}
+
+.bob-collectibles .bcol-cell-candidates {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.1rem;
+}
+
+.bob-collectibles .bcol-cell-candidate {
+  align-items: center;
+  background: #fffaf0;
+  border: 1px solid rgba(212, 172, 84, 0.75);
+  border-radius: 4px;
+  display: flex;
+  gap: 0.35rem;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 0.25rem 0.3rem;
+}
+
+.bob-collectibles .bcol-cell-candidate-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.bob-collectibles .bcol-cell-candidate .bcol-btn {
+  flex: 0 0 auto;
+}
+
+.bob-collectibles .bcol-cell-empty,
+.bob-collectibles .bcol-cell-locked {
+  align-items: center;
+  color: var(--bcol-text-3);
+  display: flex;
+  font-size: var(--font-size-11, 0.6875rem);
+  gap: 0.3rem;
+  line-height: 1.3;
+  margin: 0.2rem 0 0;
+}
+
 /* Special soulhearts */
 
 .bob-collectibles .bcol-special-soulhearts {

@@ -837,6 +837,9 @@ class CollectiblesController {
       case "use-soulheart":
         await this.promptSoulheart(itemId);
         break;
+      case "use-soulheart-on-phantom":
+        await this.promptSoulheart(itemId, element.dataset.phantomKey ?? null);
+        break;
       case "return-artwork":
         await this.promptReturn(itemId, "artwork");
         break;
@@ -1062,7 +1065,7 @@ class CollectiblesController {
   /*  Soulheart actions                           */
   /* -------------------------------------------- */
 
-  async promptSoulheart(itemId) {
+  async promptSoulheart(itemId, preferredTargetKey = null) {
     const catalog = this.getCatalog();
     const row = catalog.byId?.[itemId];
     if (!row || row.category !== "soulheart") return;
@@ -1112,32 +1115,47 @@ class CollectiblesController {
       return;
     }
 
-    if (!useInfo.ok) {
-      ui.notifications.warn(this.#blockedSoulheartText(row, useInfo));
+    const targets = useInfo.targets ?? [];
+    if (!useInfo.ok || !targets.length) {
+      ui.notifications.warn(this.#blockedSoulheartText(useInfo));
       return;
     }
-    const phantomName = this.#phantomName(row.phantomKey);
-    const rescued = Boolean(this.#campaign()?.areas?.shore?.phantoms?.[row.phantomKey]?.rescued);
+    const campaign = this.#campaign();
+    const preferred = targets.includes(preferredTargetKey)
+      ? preferredTargetKey
+      : targets.includes(row.phantomKey)
+        ? row.phantomKey
+        : targets[0];
+    const targetOptions = targets.map((key) => {
+      const name = this.#phantomName(key);
+      const rescued = Boolean(campaign?.areas?.shore?.phantoms?.[key]?.rescued);
+      const label = t("Dialogs.UsePhantom.TargetOption", {phantom: name, rank: useInfo.requiredRank})
+        + (rescued ? "" : ` · ${t("Phantoms.NotRescued")}`);
+      return `<option value="${escapeHtml(key)}"${key === preferred ? " selected" : ""}>${escapeHtml(label)}</option>`;
+    }).join("");
     const newTotal = derived.rankUp.hpBonus + useInfo.hp;
     const content = `
       <p class="bcol-dialog-summary">${escapeHtml(t("Dialogs.UsePhantom.Intro", {
         item: row.itemName,
-        phantom: phantomName,
-        from: useInfo.currentRank,
+        from: useInfo.requiredRank,
         to: useInfo.nextRank
       }))}</p>
+      <div class="form-group">
+        <label for="bcol-phantom-target">${escapeHtml(t("Dialogs.UsePhantom.Target"))}</label>
+        <select id="bcol-phantom-target" name="phantomKey">${targetOptions}</select>
+      </div>
+      <p class="hint">${escapeHtml(t("Dialogs.UsePhantom.RuleHint", {rank: useInfo.requiredRank}))}</p>
       <ul class="bcol-dialog-checks">
         ${checkItem(t("Dialogs.UsePhantom.Effect", {hp: useInfo.hp}), true)}
         ${checkItem(t("Dialogs.UsePhantom.NewTotal", {hp: newTotal, maxHp: derived.rankUp.maxHp}), true)}
-        ${rescued ? "" : `<li class="missing"><i class="fa-solid fa-triangle-exclamation" inert></i> ${escapeHtml(t("Phantoms.NotRescued"))}</li>`}
       </ul>
       <p class="bcol-dialog-warning">${escapeHtml(t("Dialogs.UsePhantom.Warning"))}</p>`;
-    const confirmed = await this.#confirmDialog({
+    const result = await this.#formDialog({
       title: t("Dialogs.UsePhantom.Title"),
       content,
-      yesLabel: t("Actions.UseOnPhantom", {phantom: phantomName})
+      confirmLabel: t("Actions.UseSoulheart")
     });
-    if (confirmed) await this.useSoulheartOnPhantom(itemId);
+    if (result?.phantomKey) await this.useSoulheartOnPhantom(itemId, result.phantomKey);
   }
 
   #campaign() {
@@ -1148,26 +1166,30 @@ class CollectiblesController {
     }
   }
 
-  #blockedSoulheartText(row, useInfo) {
-    if (!useInfo.expectedTier) return t("Rows.PhantomComplete");
-    return t("Rows.NeedsEarlierTier", {
-      phantom: this.#phantomName(row.phantomKey),
-      tier: t(useInfo.expectedTier === "standard" ? "Tiers.Standard" : useInfo.expectedTier === "greater" ? "Tiers.Greater" : "Tiers.Major")
-    });
+  #blockedSoulheartText(useInfo) {
+    if (useInfo.allComplete) return t("Rows.AllPhantomsComplete");
+    if (useInfo.reason === "wrong-tier" && useInfo.targetKey && useInfo.requiredRank != null) {
+      return t("Rows.TargetWrongRank", {
+        phantom: this.#phantomName(useInfo.targetKey),
+        rank: useInfo.requiredRank
+      });
+    }
+    return t("Rows.NeedsPhantomRank", {rank: useInfo.requiredRank ?? 0});
   }
 
-  async useSoulheartOnPhantom(itemId) {
+  async useSoulheartOnPhantom(itemId, targetKey) {
     const catalog = this.getCatalog();
     const row = catalog.byId?.[itemId];
     if (!row || !isRankUpRow(row)) return;
     const state = this.getState(catalog);
     const entry = state.items[itemId];
-    const useInfo = getSoulheartUse(catalog, state, itemId);
+    const useInfo = getSoulheartUse(catalog, state, itemId, targetKey);
     if (!entry || !useInfo.ok) {
-      ui.notifications.warn(this.#blockedSoulheartText(row, useInfo));
+      ui.notifications.warn(this.#blockedSoulheartText(useInfo));
       return;
     }
-    const phantomName = this.#phantomName(row.phantomKey);
+    const phantomKey = useInfo.targetKey;
+    const phantomName = this.#phantomName(phantomKey);
     const label = t("History.UseSoulheart", {item: row.itemName, phantom: phantomName});
     this.#beginAction(state, label);
     const removed = await removeFlaggedItem(entry.carrierId, itemId);
@@ -1175,7 +1197,7 @@ class CollectiblesController {
     entry.status = "used";
     entry.carrierId = null;
     entry.returnedBy = null;
-    entry.usedFor = {type: "phantom", phantomKey: row.phantomKey, tier: row.tier, hp: useInfo.hp};
+    entry.usedFor = {type: "phantom", phantomKey, tier: row.tier, hp: useInfo.hp};
     this.#touch(entry);
     this.#pushHistory(state, "use-soulheart", t("History.UsedOnPhantom", {item: row.itemName, phantom: phantomName, hp: useInfo.hp}));
     const derived = deriveState(catalog, state);
