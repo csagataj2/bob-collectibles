@@ -1,0 +1,460 @@
+{
+  "BOB_COLLECTIBLES": {
+    "Title": "Collectibles",
+    "Instructions": "Track every Bastionhall collectible, its carrier, and what it unlocks. Click a journal link to open the source location; drag a character or item onto a row to tag it.",
+    "Tooltips": {
+      "OpenJournal": "Open journal page"
+    },
+    "Categories": {
+      "All": "All",
+      "Soulheart": "Soulhearts",
+      "Artwork": "Artwork",
+      "Gear": "Gears",
+      "Remnant": "Vile Remnants"
+    },
+    "Tiers": {
+      "Standard": "Standard",
+      "Greater": "Greater",
+      "Major": "Major",
+      "Pure": "Pure",
+      "Angelic": "Angelic"
+    },
+    "Statuses": {
+      "soulheart": {
+        "unknown": "Not found",
+        "found": "Carried",
+        "used": "Used"
+      },
+      "artwork": {
+        "unknown": "Not found",
+        "found": "Carried",
+        "returned": "Returned"
+      },
+      "gear": {
+        "unknown": "Not found",
+        "found": "Carried",
+        "installed": "Installed"
+      },
+      "remnant": {
+        "unknown": "Not found",
+        "found": "Carried",
+        "stored": "Reliquary",
+        "hidden": "Lost",
+        "combined": "Combined"
+      }
+    },
+    "Summary": {
+      "Soulhearts": "Soulhearts",
+      "Hp": "+{hp} / {maxHp} HP",
+      "RankUps": "{used} / {total} rank-ups",
+      "SoulheartFoot": "{found}/{total} found · pure {unlocked}/{pureTotal} unlocked",
+      "InHand": "{found} carried · {remaining} remaining",
+      "GalleryRestored": "Gallery restored · Shelyn's favor",
+      "ClocktowerRestored": "Clocktower restored · Pharasma's favor",
+      "RemnantCarried": "{carried} carried",
+      "RemnantCombined": "Whispering Remnant active",
+      "RemnantCast": "Whispering remnant sacrificed"
+    },
+    "Nav": {
+      "Label": "Collectibles sections",
+      "Ledger": "Ledger",
+      "Phantoms": "Phantoms",
+      "Endings": "Endings"
+    },
+    "Filters": {
+      "Category": "Category",
+      "Search": "Search items, areas, tiers…",
+      "Status": "Status",
+      "StatusAll": "All states",
+      "StatusMissing": "Not found",
+      "StatusCarried": "Carried",
+      "StatusDone": "Done",
+      "CurrentOnly": "Only show entries in the active chapter",
+      "CurrentOnlyShort": "Current chapter",
+      "CurrentOnlyChapter": "Active chapter: {chapter}"
+    },
+    "Ledger": {
+      "Empty": "No collectibles are available for this view.",
+      "EmptyFiltered": "No collectibles match the current filters.",
+      "ActiveChapter": "Active chapter",
+      "ChapterProgress": "{done}/{total} complete"
+    },
+    "RemnantBanner": {
+      "Title": "Vile Remnants",
+      "StatusGathering": "{found}/{total} found",
+      "StatusCombined": "Whispering Remnant",
+      "StatusCast": "Cast into the soul vortex",
+      "Counts": "Carried {found} · Reliquary {stored} · Lost {hidden}",
+      "WhisperCarrier": "Whispering remnant carried by",
+      "CombineHint": "Requires all eight remnants to be found and held (carried or stored in the reliquary).",
+      "NeedBoss": "Caydserris must be defeated first.",
+      "CarryWarning": "{count} carried: the carrier takes a −{count} item penalty on saves against effects that encourage depravity (holy reduces it by 1) and gains a +1 item bonus against other curses."
+    },
+    "Actions": {
+      "MarkFound": "Mark found",
+      "Use": "Use",
+      "UseOnPhantom": "Use on {phantom}",
+      "RestoreLife": "Restore Life",
+      "DefyCharg": "Defy Charg",
+      "ReturnArtwork": "Return to Gallery",
+      "InstallGear": "Install Gear",
+      "StoreRemnant": "Reliquary",
+      "TakeRemnant": "Take back",
+      "HideRemnant": "Discard / hide",
+      "RecoverRemnant": "Recover",
+      "CombineRemnants": "Combine into Whispering Remnant",
+      "CastIntoVortex": "Cast into the Soul Vortex"
+    },
+    "Rows": {
+      "PureWait": "Appears after all {count} entries in {category} are completed.",
+      "PureAvailable": "Pure soulheart available",
+      "NeedsEarlierTier": "Needs {phantom}'s {tier} soulheart first",
+      "PhantomComplete": "This phantom is already at rank 3.",
+      "DefyNotReady": "Requires both restored locations and Caydserris's defeat.",
+      "UsedOnPhantom": "Used on {phantom} · +{hp} max HP per PC",
+      "UsedRestoreLife": "Used for Restore Life",
+      "UsedRestoreLifeTarget": "Used for Restore Life — {target}",
+      "UsedDefyCharg": "Defy Charg used — the curse is ended",
+      "ReturnedBy": "Returned by {name}",
+      "InstalledBy": "Installed by {name}",
+      "Returned": "Returned",
+      "Installed": "Installed",
+      "UnknownActor": "Unknown PC",
+      "Note": "GM note",
+      "NoteTooltip": "Add or edit a GM note for this entry",
+      "NotePlaceholder": "Where is it? Who has it? Any table note…",
+      "UnnamedTarget": "Unnamed target"
+    },
+    "Carrier": {
+      "Label": "Carried by",
+      "Unassigned": "Unassigned"
+    },
+    "Phantoms": {
+      "Title": "Maiserene Phantoms",
+      "HpNote": "Bonus max HP applies to every current party PC and to replacement PCs while they remain in Bastardhall during the curse.",
+      "HpBanner": "+{hp} / {maxHp} max HP to each PC",
+      "HpPerPc": "+{hp} HP",
+      "SpecialTitle": "Pure & Angelic Soulhearts",
+      "Rescued": "Phantom rescued",
+      "NotRescued": "Not yet rescued",
+      "RankComplete": "Rank 3 complete",
+      "NextRank": "Rank {from} → {to}: needs {tier} (+{hp} HP)",
+      "PureDesc": "Restore Life: the pure soulheart is destroyed to return a dead creature of 20th level or lower to life.",
+      "AngelicDesc": "Defy Charg: ends the curse once the gallery and clocktower are restored and Caydserris is defeated.",
+      "PureSummary": "Pure {unlocked}/{total} unlocked · {found} held · {used} used",
+      "AngelicFound": "Angelic soulheart held",
+      "AngelicUsed": "Defy Charg used",
+      "AngelicNotFound": "Angelic soulheart not found",
+      "StatusComplete": "Complete",
+      "StatusInProgress": "In progress"
+    },
+    "Endings": {
+      "Title": "Ways to End the Curse",
+      "Hint": "The tracker checks the collectible prerequisites for each route. The Consecrate ritual remains available regardless.",
+      "BossToggle": {
+        "Defeated": "Caydserris defeated",
+        "NotDefeated": "Caydserris not yet defeated",
+        "Hint": "Toggle after Caydserris has been defeated at the end of the campaign."
+      },
+      "Badge": {
+        "NoCollectibles": "No collectible requirement",
+        "Completed": "Completed",
+        "Ready": "Ready",
+        "NotReady": "Not ready"
+      },
+      "Link": {
+        "InnerSanctum": "Ritual location",
+        "SecretEnding": "Ending details"
+      },
+      "Consecrate": {
+        "Title": "Consecrate the Soul Vortex",
+        "Description": "A 7th-rank consecrate ritual learned in the inner sanctum can collapse the soul vortex. It requires no collectibles, only the ritual and its checks."
+      },
+      "Remnant": {
+        "Title": "Sacrifice a Whispering Remnant",
+        "Description": "Gather all eight vile remnants, combine them into a whispering remnant, and cast it into the soul vortex after Caydserris falls."
+      },
+      "Secret": {
+        "Title": "The Secret Ending",
+        "Description": "Restore the gallery and the clocktower, defeat Caydserris, then challenge Charg at the soul vortex and defeat what answers.",
+        "ChallengeReady": "Challenge Charg at J4",
+        "ChallengeLocked": "Challenge Charg (prerequisites not met)"
+      },
+      "Defy": {
+        "Title": "Defy Charg",
+        "Description": "Present the angelic soulheart at the climax after restoring both locations and defeating Caydserris to end the curse without that final battle.",
+        "NotReadyHint": "Obtain the angelic soulheart and complete the other requirements first."
+      },
+      "Steps": {
+        "AllRemnants": "All 8 vile remnants found ({found}/{total})",
+        "CombinedRemnant": "Combined into a whispering remnant",
+        "BossDefeated": "Caydserris defeated",
+        "RemnantCast": "Whispering remnant cast into the soul vortex",
+        "ArtworkReturned": "Artwork returned ({returned}/{total})",
+        "GearsInstalled": "Gears installed ({installed}/{total})",
+        "AngelicSoulheart": "Angelic soulheart obtained"
+      }
+    },
+    "Boons": {
+      "Title": "Divine Boons",
+      "Hint": "Minor boons are tracked per PC as they return artwork and install gears; mark one used when it is spent. The 13th return replaces all minor boons with the moderate boon.",
+      "MarkUsed": "Mark boon used",
+      "ModerateActive": "Moderate boon active",
+      "ModerateInactive": "Standard progression",
+      "NoMinor": "No minor boons currently outstanding.",
+      "shelyn": {
+        "Title": "Shelyn — Artwork",
+        "MinorTitle": "Minor Boon",
+        "MinorDescription": "Once, after failing a Diplomacy check, the PC turns that failure into a critical success instead; the boon is then spent.",
+        "ModerateTitle": "Moderate Boon (all 13 works returned)",
+        "ModerateDescription": "Every PC gains Specialty Crafting and Virtuoso Performer as bonus feats in all Crafting and Performance categories."
+      },
+      "pharasma": {
+        "Title": "Pharasma — Gears",
+        "MinorTitle": "Minor Boon",
+        "MinorDescription": "Once, after rolling a check, the PC adds a +2 status bonus to the result; the boon is then spent.",
+        "ModerateTitle": "Moderate Boon (all 13 gears installed)",
+        "ModerateDescription": "Every PC's Strikes deal 1 vitality damage to undead; vitality spells gain +1 status damage per rank, and healing spells restore +1 status HP per rank."
+      }
+    },
+    "Effects": {
+      "Vitality": {
+        "Name": "Soulheart Vitality",
+        "Label": "Soulheart Vitality",
+        "Description": "Each PC gains +{value} maximum Hit Points while in Bastardhall during the curse. Applies to replacement PCs as well. Managed by Collectibles."
+      },
+      "ShelynMinor": {
+        "Name": "Boon: Shelyn's Minor Boon",
+        "Description": "Once, after failing a Diplomacy check, you can turn that failure into a critical success instead. The boon is then spent. Managed by Collectibles; mark it used in the Collectibles tracker."
+      },
+      "ShelynModerate": {
+        "Name": "Boon: Shelyn's Moderate Boon",
+        "Description": "You gain Specialty Crafting and Virtuoso Performer as bonus feats in all Crafting and Performance categories. Managed by Collectibles."
+      },
+      "PharasmaMinor": {
+        "Name": "Boon: Pharasma's Minor Boon",
+        "Description": "Once, after rolling a check, you can add a +2 status bonus to the result. The boon is then spent. Managed by Collectibles; mark it used in the Collectibles tracker."
+      },
+      "PharasmaModerate": {
+        "Name": "Boon: Pharasma's Moderate Boon",
+        "Description": "Your Strikes deal 1 additional vitality damage to undead. Your vitality spells gain +1 status damage per spell rank, and your healing spells restore 1 additional status HP per spell rank. Managed by Collectibles."
+      }
+    },
+    "Tools": {
+      "Menu": "Tracker tools",
+      "Undo": "Undo",
+      "UndoTooltip": "Undo: {label}",
+      "SyncEffects": "Sync party effects",
+      "ScanSources": "Scan source piles for pickups",
+      "Export": "Export progress",
+      "Import": "Import progress",
+      "Reset": "Reset tracker"
+    },
+    "Legacy": {
+      "Title": "Legacy collectibles totals detected",
+      "Summary": "The stock Special Items tab held: {soulhearts} soulhearts, {artworks} artwork, {gears} gears, {remnants} vile remnants.",
+      "Review": "Assign progress",
+      "Dismiss": "Dismiss",
+      "RankOption": "Rank {rank}",
+      "DialogIntro": "The stock tracker held {soulhearts} soulhearts, {artworks} artwork, {gears} gears, and {remnants} vile remnants, but those totals do not record which entries were completed. Select the matching progress below, then apply.",
+      "SoulheartsTitle": "Soulheart phantom ranks",
+      "SoulheartsHint": "Choose each phantom's current rank. The matching standard, greater, and major soulhearts are marked used.",
+      "ArtworkTitle": "Artwork returned (stock total: {count})",
+      "GearTitle": "Gears installed (stock total: {count})",
+      "RemnantTitle": "Vile remnants found (stock total: {count})",
+      "DialogWarning": "Applying replaces the pending legacy totals with the selected entries. Boon effects and party vitality are synced; no chat cards or XP are awarded for legacy progress.",
+      "DialogTitle": "Assign Legacy Collectibles Progress",
+      "Apply": "Apply selected progress"
+    },
+    "Chat": {
+      "Alias": "Collectibles",
+      "PhantomTitle": "{phantom} Bolstered",
+      "PhantomIntro": "{phantom} advances to rank {rank}.",
+      "PhantomLineHp": "Soulheart bonus: +{hp} maximum HP to each PC.",
+      "PhantomLineTotal": "Party total: +{hp} / {maxHp} maximum HP per PC.",
+      "RestoreLifeTitle": "Restore Life",
+      "RestoreLifeIntro": "A pure soulheart was spent to restore a dead creature to life.",
+      "RestoreLifeTarget": "Target: {target}",
+      "DefyTitle": "Defy Charg",
+      "DefyIntro": "The angelic soulheart was presented to Charg. The Bastardhall Curse is ended and the trapped souls are freed.",
+      "GalleryTitle": "The Arudora Gallery Restored",
+      "ClocktowerTitle": "The Clocktower Restored",
+      "GalleryLineShelyn": "Shelyn's favor is earned. Every PC receives Shelyn's moderate boon.",
+      "ClocktowerLinePharasma": "Pharasma's favor is earned. Every PC receives Pharasma's moderate boon.",
+      "PureSoulheartLine": "A pure soulheart appears: {link}",
+      "XpLine": "Each party member gains {xp} XP (new totals: {xpTotal}).",
+      "XpAlreadyLine": "The {xp} XP milestone was already awarded.",
+      "XpManualLine": "Milestone XP: {xp} (automatic award disabled).",
+      "EffectsAppliedLine": "Party sheet effects were updated.",
+      "FinalIntro": "All {count} entries are complete.",
+      "MinorBoonGranted": "{boon} granted to {actor}.",
+      "ModerateAlready": "All minor boons are already replaced by the moderate boon.",
+      "NoMinorBoon": "No minor boon was granted because every PC already holds one.",
+      "ArtworkTitle": "Artwork Returned",
+      "GearTitle": "Gear Installed",
+      "ReturnIntro": "{actor} completed {item} ({count}/{total}).",
+      "CombinedTitle": "Whispering Remnant Formed",
+      "CombinedIntro": "All eight vile remnants fused into a single whispering remnant.",
+      "CombinedLine": "The whispering remnant cannot be split again.",
+      "CombinedLineTwo": "It can be cast into the soul vortex after Caydserris is defeated.",
+      "SacrificedTitle": "Curse Ended",
+      "SacrificedIntro": "The whispering remnant was cast into the soul vortex.",
+      "SacrificedLine": "Charg's foothold in Bastardhall is broken and the curse ends."
+    },
+    "History": {
+      "FlaggedItem": "{item} found on {actor} (tagged item)",
+      "ScanSources": "Scan source piles",
+      "SourceMissing": "{item} is missing from its source pile and was marked found",
+      "MarkFound": "Mark {item} found",
+      "SetCarrier": "Assign {item} to {actor}",
+      "CarrierChanged": "{item}: carrier {from} ? {to}",
+      "Note": "Edit note for {item}",
+      "NoteChanged": "Note updated for {item}",
+      "PickupCarrier": "{item} found on {actor}",
+      "PickupAuto": "{item} picked up by {actor}",
+      "UseSoulheart": "Use {item} on {phantom}",
+      "UsedOnPhantom": "{item} used on {phantom} (+{hp} HP per PC)",
+      "UseRestoreLife": "Use {item} (Restore Life)",
+      "UsedRestoreLife": "{item} used for Restore Life ({target})",
+      "UseDefyCharg": "Use {item} (Defy Charg)",
+      "UsedDefyCharg": "Defy Charg used ? curse ended",
+      "ReturnArtwork": "Return {item} via {actor}",
+      "InstallGear": "Install {item} via {actor}",
+      "StoreRemnant": "Store {item} in reliquary",
+      "StoredRemnant": "{item} stored in the reliquary",
+      "TakeRemnant": "Take {item} from reliquary",
+      "TookRemnant": "{item} taken back from the reliquary",
+      "HideRemnant": "Discard {item}",
+      "HiddenRemnant": "{item} discarded (lost/re-hidden)",
+      "RecoverRemnant": "Recover {item}",
+      "RecoveredRemnant": "{item} recovered",
+      "CombineRemnants": "Combine all vile remnants",
+      "CombinedRemnants": "Eight remnants combined into a whispering remnant",
+      "SacrificeRemnant": "Cast whispering remnant into soul vortex",
+      "SacrificedRemnant": "Whispering remnant cast into the soul vortex",
+      "WhisperCarrier": "Whispering remnant carried by {actor}",
+      "WhisperCarrierChanged": "Whispering remnant carrier {from} ? {to}",
+      "BossDefeated": "Caydserris marked defeated",
+      "BossUndefeated": "Caydserris marked not defeated",
+      "BoonUsed": "{boon} spent by {actor}",
+      "BoonUsedLong": "{boon} marked used by {actor}",
+      "Legacy": "Imported legacy progress selection",
+      "Undone": "Undid: {label}"
+    },
+    "Notifications": {
+      "EffectsFailed": "Could not update party effects; check the console for details.",
+      "ActionFailed": "The collectibles action could not be completed. Check the console for details.",
+      "DropFailed": "Could not process that drop.",
+      "DropActorOnly": "Drop a player character from the party.",
+      "DropOwnedItem": "Drag an item from a character's inventory onto the row.",
+      "AlreadyResolved": "{item} is already completed or combined.",
+      "ItemLinkedElsewhere": "That item is already linked to another collectible entry.",
+      "PickupCarrier": "{item} marked found on {actor}.",
+      "PickupAuto": "{item} found on {actor}.",
+      "ItemLinked": "{item} linked to {actor}.",
+      "NoParty": "No party characters were found.",
+      "XpFailed": "The milestone XP could not be awarded automatically.",
+      "CannotCombine": "All eight remnants must be found and held (carried or in the reliquary).",
+      "CannotSacrifice": "The whispering remnant cannot be cast into the vortex right now.",
+      "RemnantsCombined": "The eight remnants have combined into a whispering remnant.",
+      "RemnantSacrificed": "The whispering remnant was cast into the soul vortex.",
+      "SyncedEffects": "Party effects are up to date.",
+      "ScanNone": "No missing source piles were detected.",
+      "ScanFound": "{count} collectible(s) missing from their source piles were marked found.",
+      "Exported": "Collectibles progress exported.",
+      "ImportInvalid": "That file is not a valid Collectibles export.",
+      "Imported": "Collectibles progress imported.",
+      "Reset": "Collectibles progress reset.",
+      "SoulheartUsed": "{phantom} advanced; +{hp} max HP to each PC.",
+      "RestoreLifeUsed": "The pure soulheart was spent on Restore Life.",
+      "DefyUsed": "Defy Charg is complete.",
+      "DefyNotReady": "Defy Charg still has unmet requirements.",
+      "ArtworkReturned": "Artwork returned ({count}/{total}).",
+      "GearInstalled": "Gear installed ({count}/{total}).",
+      "LegacyApplied": "Legacy progress applied.",
+      "Undone": "Undone: {label}"
+    },
+    "Dialogs": {
+      "Confirm": "Confirm",
+      "Cancel": "Cancel",
+      "RestoreLife": {
+        "Title": "Restore Life",
+        "Intro": "Spend this pure soulheart to return a dead creature of 20th level or lower to life?",
+        "Target": "Creature (optional)",
+        "TargetPlaceholder": "Name or short description",
+        "Warning": "The pure soulheart is destroyed. The target returns with 1 Hit Point and none of its daily resources."
+      },
+      "Defy": {
+        "Title": "Defy Charg",
+        "Intro": "Present the angelic soulheart to Charg at the climax?",
+        "Warning": "The angelic soulheart is destroyed. This ends the curse and frees the trapped souls without the final battle."
+      },
+      "UsePhantom": {
+        "Title": "Use Soulheart",
+        "Intro": "Spend {item} on {phantom} to advance the phantom from rank {from} to rank {to}?",
+        "Effect": "Phantom rank increases by 1",
+        "NewTotal": "Party bonus maximum HP becomes +{hp} / {maxHp} per PC",
+        "Warning": "The soulheart is destroyed and removed from the carrier's inventory. Current and replacement party PCs gain the bonus while in Bastardhall."
+      },
+      "FinalReturn": {
+        "Artwork": "Returning the 13th work restores the gallery, upgrades every PC to Shelyn's moderate boon, spawns a pure soulheart in the gallery, and awards 80 XP.",
+        "Gear": "Installing the 13th gear restores the clocktower, upgrades every PC to Pharasma's moderate boon, spawns a pure soulheart in the gearworks, and awards 80 XP."
+      },
+      "ReturnArtwork": "Return {item} to {area}?",
+      "InstallGear": "Install {item} in {area}?",
+      "ReturnedBy": "Returned by",
+      "InstalledBy": "Installed by",
+      "HideRemnant": {
+        "Title": "Discard Vile Remnant",
+        "Intro": "Discard {item} outside the reliquary?",
+        "Warning": "If it is discarded outside the restored reliquary, the ledger marks it as lost; recovering it later sets it back to carried (unassigned)."
+      },
+      "Combine": {
+        "Title": "Combine Vile Remnants",
+        "Intro": "Concentrate on all eight vile remnants for one minute to fuse them into a single whispering remnant?",
+        "Warning": "All eight remnant entries become combined and cannot be split again. Tagged remnant items are removed from character sheets."
+      },
+      "Sacrifice": {
+        "Title": "Cast into the Soul Vortex",
+        "Intro": "Cast the whispering remnant into the soul vortex at the climax?",
+        "Warning": "This completes the whispering-remnant route to ending the curse. The remnant is consumed."
+      },
+      "Import": {
+        "Title": "Import Progress",
+        "Intro": "Replace all collectibles progress with the data from {file}?",
+        "Warning": "Current ledger progress, notes, boon state, and history will be overwritten.",
+        "Confirm": "Replace progress"
+      },
+      "Reset": {
+        "Title": "Reset Collectibles Tracker",
+        "Intro": "Reset the ledger, phantom ranks, remnant bundle, boons, milestones, and notes to their starting state?",
+        "Warning": "Module-managed effects are removed from actors and collectible item tags are cleared. Inventory items, chat cards, and XP already awarded are not restored or removed.",
+        "Confirm": "Reset everything"
+      }
+    },
+    "Settings": {
+      "StateName": "Collectibles Tracker State",
+      "TrackPickups": {
+        "Name": "Track pickups from source piles",
+        "Hint": "Tag collectibles taken from their original loot actors or NPCs and assign them to the receiving character. Ambiguous pickups can still be bound by dragging an item onto a row."
+      },
+      "ApplyEffects": {
+        "Name": "Apply party effects",
+        "Hint": "Create and update module-managed effects on party sheets for soulheart vitality and Shelyn/Pharasma boons."
+      },
+      "AwardMilestoneXP": {
+        "Name": "Award milestone XP",
+        "Hint": "Award 80 XP to each party member when all artwork is returned or all gears are installed."
+      },
+      "PostChatCards": {
+        "Name": "Post chat cards",
+        "Hint": "Post player-facing cards for soulheart uses, artwork and gear returns, boons, and milestone completions."
+      },
+      "MirrorOfficial": {
+        "Name": "Mirror stock counters",
+        "Hint": "Keep the stock Special Items counters approximately in sync so they remain meaningful if this module is disabled. The collectibles ledger remains the source of truth."
+      },
+      "SourcesName": "Collectibles Source Map"
+    }
+  }
+}

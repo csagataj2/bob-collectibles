@@ -1,0 +1,25 @@
+# Changelog
+
+## 1.0.0 - 2026-12-24
+
+Initial release.
+
+- Replaces the Campaign Manager's **Special Items** tab in place. No macros are added or modified.
+- Discovers the collectible locations, tiers, phantom memories, source actors, and pure-soulheart unlocks from the installed Bastion of Blasphemies journals at runtime. No adventure prose, art, packs, or fonts are bundled.
+- Tracks all 55 collectibles as individual entries with carrier, status, and per-entry GM notes:
+  - 21 soulhearts: 18 rank-up (6 standard, 6 greater, 6 major), 2 pure, 1 angelic.
+  - 13 lost artworks.
+  - 13 missing gears (corrected from the stock tab's 14).
+  - 8 vile remnants.
+- Adds a phantom board with 6×3 tier cells, strict tier/rank validation, computed bonus HP up to +36 per PC, and automatic PF2e `FlatModifier` vitality effects on party sheets.
+- Adds an ending-readiness board for the Consecrate ritual, whispering-remnant sacrifice, the Secret Ending, and Defy Charg, with a manual "Caydserris defeated" toggle.
+- Automates Shelyn and Pharasma boons: minor boons are tracked per PC, auto-routed to an eligible PC, applied as module-managed effects, and marked used from the tracker. The 13th return replaces all minors with the moderate boon and applies it to the party.
+- Automates the 13th artwork / 13th gear milestones: pure soulheart unlock, moderate boon, chat card, and optional 80 XP award to every party member.
+- Automates vile remnants: carried/stored/lost tracking, carry warnings, one-way combination into a whispering remnant after all eight are held, carrier assignment, and casting into the soul vortex after Caydserris is defeated.
+- Tracks pickups from original source piles and NPCs, tags the moved item, assigns its carrier, follows transfers between actors, and clears the carrier when a tagged item is deleted. If the destination is ambiguous, the entry is still marked found for GM review.
+- Supports dropping party actors or owned inventory items onto ledger rows to mark found, assign carriers, and tag items.
+- Adds party-sheet sync for replacement PCs when they join the party, and removes stale effects when progress is undone or reset.
+- Adds one-step undo (including restoring physically removed items and rolling back auto-awarded XP), JSON export/import, source-pile scan, effect sync, and a full reset.
+- Adds guided legacy progress review for worlds that already recorded nonzero stock Special Items counters.
+- Mirrors compatible counts back to the stock Special Items fields so they remain meaningful if the module is disabled.
+- Adds five world automation toggles: pickup tracking, party effects, milestone XP, chat cards, and stock-counter mirroring.

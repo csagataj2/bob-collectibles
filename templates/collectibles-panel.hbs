@@ -1,0 +1,516 @@
+<div class="bob-collectibles" data-bcol-view="{{ui.view}}">
+    <header class="bcol-header">
+        <div class="bcol-heading">
+            <h2><i class="fa-solid fa-gem" inert></i> {{localize "BOB_COLLECTIBLES.Title"}}</h2>
+            <p class="hint">{{instructions}} {{{toolboxLink}}}</p>
+        </div>
+        <div class="bcol-header-actions">
+            {{#if undo}}
+            <button type="button" class="bcol-icon-btn bcol-undo-btn" data-bcol-action="undo" data-tooltip aria-label="{{undo.tooltip}}">
+                <i class="fa-solid fa-rotate-left" inert></i>
+            </button>
+            {{/if}}
+            <details class="bcol-tools">
+                <summary class="bcol-icon-btn" data-tooltip aria-label="{{localize 'BOB_COLLECTIBLES.Tools.Menu'}}">
+                    <i class="fa-solid fa-bars" inert></i>
+                </summary>
+                <div class="bcol-tools-menu">
+                    <button type="button" data-bcol-action="sync-effects">
+                        <i class="fa-solid fa-wand-sparkles" inert></i> {{localize "BOB_COLLECTIBLES.Tools.SyncEffects"}}
+                    </button>
+                    <button type="button" data-bcol-action="scan-sources">
+                        <i class="fa-solid fa-magnifying-glass-arrow-right" inert></i> {{localize "BOB_COLLECTIBLES.Tools.ScanSources"}}
+                    </button>
+                    <hr>
+                    <button type="button" data-bcol-action="export-state">
+                        <i class="fa-solid fa-file-export" inert></i> {{localize "BOB_COLLECTIBLES.Tools.Export"}}
+                    </button>
+                    <button type="button" data-bcol-action="import-state">
+                        <i class="fa-solid fa-file-import" inert></i> {{localize "BOB_COLLECTIBLES.Tools.Import"}}
+                    </button>
+                    <button type="button" class="danger" data-bcol-action="reset-state">
+                        <i class="fa-solid fa-trash" inert></i> {{localize "BOB_COLLECTIBLES.Tools.Reset"}}
+                    </button>
+                    <input type="file" accept="application/json,.json" data-bcol-import hidden>
+                </div>
+            </details>
+        </div>
+    </header>
+
+    {{#if legacy}}
+    <div class="bcol-legacy-banner">
+        <div>
+            <strong><i class="fa-solid fa-clock-rotate-left" inert></i> {{localize "BOB_COLLECTIBLES.Legacy.Title"}}</strong>
+            <p>{{legacy.summary}}</p>
+        </div>
+        <div class="bcol-legacy-actions">
+            <button type="button" class="bcol-btn" data-bcol-action="review-legacy">{{localize "BOB_COLLECTIBLES.Legacy.Review"}}</button>
+            <button type="button" class="bcol-btn subtle" data-bcol-action="dismiss-legacy">{{localize "BOB_COLLECTIBLES.Legacy.Dismiss"}}</button>
+        </div>
+    </div>
+    {{/if}}
+
+    <div class="bcol-summary">
+        <button type="button" class="bcol-summary-card soulhearts{{#if ui.isPhantoms}} active{{/if}}" data-bcol-action="open-phantoms">
+            <span class="bcol-summary-label"><i class="fa-solid fa-heart-pulse" inert></i> {{localize "BOB_COLLECTIBLES.Summary.Soulhearts"}}</span>
+            <strong class="bcol-summary-main">{{summary.soulhearts.hpLabel}}</strong>
+            <span class="bcol-summary-sub">{{summary.soulhearts.rankLabel}}</span>
+            <span class="bcol-summary-foot">{{summary.soulhearts.footLabel}}</span>
+        </button>
+        <button type="button" class="bcol-summary-card artwork{{#if summary.artwork.complete}} complete{{/if}}" data-bcol-action="open-category" data-category="artwork">
+            <span class="bcol-summary-label"><i class="fa-solid fa-palette" inert></i> {{localize "BOB_COLLECTIBLES.Categories.Artwork"}}</span>
+            <strong class="bcol-summary-main">{{summary.artwork.returned}} / {{summary.artwork.total}}</strong>
+            <progress class="bcol-progress" max="100" value="{{summary.artwork.pct}}"></progress>
+            <span class="bcol-summary-foot">{{summary.artwork.footLabel}}</span>
+        </button>
+        <button type="button" class="bcol-summary-card gear{{#if summary.gears.complete}} complete{{/if}}" data-bcol-action="open-category" data-category="gear">
+            <span class="bcol-summary-label"><i class="fa-solid fa-gear" inert></i> {{localize "BOB_COLLECTIBLES.Categories.Gear"}}</span>
+            <strong class="bcol-summary-main">{{summary.gears.installed}} / {{summary.gears.total}}</strong>
+            <progress class="bcol-progress" max="100" value="{{summary.gears.pct}}"></progress>
+            <span class="bcol-summary-foot">{{summary.gears.footLabel}}</span>
+        </button>
+        <button type="button" class="bcol-summary-card remnant{{#if summary.remnants.combined}} complete{{/if}}" data-bcol-action="open-category" data-category="remnant">
+            <span class="bcol-summary-label"><i class="fa-solid fa-skull" inert></i> {{localize "BOB_COLLECTIBLES.Categories.Remnant"}}</span>
+            <strong class="bcol-summary-main">{{summary.remnants.foundCount}} / {{summary.remnants.total}}</strong>
+            <progress class="bcol-progress" max="100" value="{{summary.remnants.pct}}"></progress>
+            <span class="bcol-summary-foot">{{summary.remnants.stateLabel}}</span>
+        </button>
+    </div>
+
+    <nav class="bcol-subnav" aria-label="{{localize 'BOB_COLLECTIBLES.Nav.Label'}}">
+        <button type="button" class="bcol-subnav-tab{{#if ui.isLedger}} active{{/if}}" data-bcol-action="set-view" data-view="ledger">
+            <i class="fa-solid fa-list-check" inert></i> {{localize "BOB_COLLECTIBLES.Nav.Ledger"}}
+        </button>
+        <button type="button" class="bcol-subnav-tab{{#if ui.isPhantoms}} active{{/if}}" data-bcol-action="set-view" data-view="phantoms">
+            <i class="fa-solid fa-ghost" inert></i> {{localize "BOB_COLLECTIBLES.Nav.Phantoms"}}
+        </button>
+        <button type="button" class="bcol-subnav-tab{{#if ui.isEndings}} active{{/if}}" data-bcol-action="set-view" data-view="endings">
+            <i class="fa-solid fa-door-open" inert></i> {{localize "BOB_COLLECTIBLES.Nav.Endings"}}
+        </button>
+        {{#if ui.hasActiveChapter}}
+        <span class="bcol-subnav-active" data-tooltip aria-label="{{ui.activeChapterLabel}}">
+            <i class="fa-solid fa-map-pin" inert></i> {{ui.activeChapterLabel}}
+        </span>
+        {{/if}}
+    </nav>
+
+    <div class="bcol-body scrollable">
+        {{#if ui.isLedger}}
+        <section class="bcol-view bcol-ledger">
+            <div class="bcol-filters">
+                <div class="bcol-chips" role="group" aria-label="{{localize 'BOB_COLLECTIBLES.Filters.Category'}}">
+                    {{#each categories as |category|}}
+                    <button type="button" class="bcol-chip{{#if category.active}} active{{/if}}" data-bcol-action="set-category" data-category="{{category.id}}">
+                        {{category.label}} <span class="bcol-chip-count">{{category.count}}</span>
+                    </button>
+                    {{/each}}
+                </div>
+                <div class="bcol-filter-controls">
+                    <label class="bcol-search">
+                        <i class="fa-solid fa-magnifying-glass" inert></i>
+                        <input type="search" data-bcol-search value="{{ledger.search}}" placeholder="{{localize 'BOB_COLLECTIBLES.Filters.Search'}}" aria-label="{{localize 'BOB_COLLECTIBLES.Filters.Search'}}" autocomplete="off">
+                    </label>
+                    <select data-bcol-status aria-label="{{localize 'BOB_COLLECTIBLES.Filters.Status'}}">
+                        {{#each statusOptions as |option|}}
+                        <option value="{{option.id}}"{{#if option.selected}} selected{{/if}}>{{option.label}}</option>
+                        {{/each}}
+                    </select>
+                    {{#if ui.hasActiveChapter}}
+                    <label class="bcol-current-toggle" data-tooltip aria-label="{{ui.currentOnlyLabel}}">
+                        <input type="checkbox" data-bcol-current{{#if ui.currentOnly}} checked{{/if}}>
+                        <span>{{localize "BOB_COLLECTIBLES.Filters.CurrentOnlyShort"}}</span>
+                    </label>
+                    {{/if}}
+                </div>
+            </div>
+
+            {{#if showRemnantBanner}}
+            <div class="bcol-remnant-banner{{#if remnantBanner.combined}} combined{{/if}}{{#if remnantBanner.sacrificed}} sacrificed{{/if}}">
+                <div class="bcol-remnant-info">
+                    <div class="bcol-remnant-title">
+                        <i class="fa-solid fa-skull" inert></i>
+                        <strong>{{localize "BOB_COLLECTIBLES.RemnantBanner.Title"}}</strong>
+                        <span class="bcol-status-pill {{#if remnantBanner.combined}}status-combined{{else}}status-found{{/if}}">{{remnantBanner.statusLabel}}</span>
+                    </div>
+                    <div class="bcol-remnant-counts">{{remnantBanner.countsLabel}}</div>
+                    {{#if remnantBanner.carriedWarning}}
+                    <div class="bcol-warning"><i class="fa-solid fa-triangle-exclamation" inert></i> {{remnantBanner.carriedWarning}}</div>
+                    {{/if}}
+                    {{#if remnantBanner.combined}}{{#unless remnantBanner.sacrificed}}
+                    <label class="bcol-inline-select">
+                        <span>{{localize "BOB_COLLECTIBLES.RemnantBanner.WhisperCarrier"}}</span>
+                        <select data-bcol-whisper-carrier>
+                            {{#each remnantBanner.whisperCarrierOptions as |option|}}
+                            <option value="{{option.id}}"{{#if option.selected}} selected{{/if}}>{{option.name}}</option>
+                            {{/each}}
+                        </select>
+                    </label>
+                    {{/unless}}{{/if}}
+                </div>
+                <div class="bcol-remnant-actions">
+                    {{#if remnantBanner.combined}}
+                    {{#unless remnantBanner.sacrificed}}
+                    <button type="button" class="bcol-btn primary" data-bcol-action="sacrifice-remnant"{{#unless remnantBanner.canSacrifice}} disabled{{/unless}}{{#if remnantBanner.castHint}} data-tooltip aria-label="{{remnantBanner.castHint}}"{{/if}}>
+                        <i class="fa-solid fa-fire-flame-curved" inert></i> {{remnantBanner.castLabel}}
+                    </button>
+                    {{/unless}}
+                    {{else}}
+                    <button type="button" class="bcol-btn primary" data-bcol-action="combine-remnants"{{#unless remnantBanner.canCombine}} disabled{{/unless}}{{#if remnantBanner.combineHint}} data-tooltip aria-label="{{remnantBanner.combineHint}}"{{/if}}>
+                        <i class="fa-solid fa-code-merge" inert></i> {{remnantBanner.canCombineLabel}}
+                    </button>
+                    {{/if}}
+                </div>
+            </div>
+            {{/if}}
+
+            {{#if ledger.isEmpty}}
+            <div class="bcol-empty">
+                <i class="fa-solid fa-box-open" inert></i>
+                <p>{{ledger.emptyText}}</p>
+            </div>
+            {{/if}}
+
+            {{#each ledger.chapters as |chapter|}}
+            <details class="bcol-chapter" data-bcol-chapter="{{chapter.key}}" open>
+                <summary>
+                    <span class="bcol-chapter-title">
+                        {{chapter.label}}
+                        {{#if chapter.active}}<span class="bcol-badge active">{{localize "BOB_COLLECTIBLES.Ledger.ActiveChapter"}}</span>{{/if}}
+                    </span>
+                    <span class="bcol-chapter-progress">{{chapter.progressLabel}}</span>
+                </summary>
+                <div class="bcol-rows">
+                    {{#each chapter.rows as |row|}}
+                    <article class="bcol-row cat-{{row.category}} status-{{row.status}}" data-bcol-row="{{row.id}}">
+                        <div class="bcol-row-main">
+                            <div class="bcol-row-icon {{row.tierClass}}" data-tooltip aria-label="{{row.categoryLabel}}">
+                                <i class="{{row.categoryIcon}}" inert></i>
+                            </div>
+                            <div class="bcol-row-info">
+                                <div class="bcol-row-title-line">
+                                    <h4 class="bcol-row-title">{{row.itemName}}</h4>
+                                    {{#if row.isSoulheart}}<span class="bcol-tier-badge {{row.tierClass}}">{{row.tierLabel}}</span>{{/if}}
+                                    {{#if row.phantomName}}<span class="bcol-phantom-badge"><i class="fa-solid fa-ghost" inert></i> {{row.phantomName}}</span>{{/if}}
+                                    <span class="bcol-status-pill status-{{row.status}}">{{row.statusLabel}}</span>
+                                </div>
+                                <div class="bcol-row-meta">
+                                    <span class="bcol-area">{{{row.areaLink}}}</span>
+                                    {{#if row.plaque}}<span class="bcol-plaque" data-tooltip aria-label="{{row.plaque}}">{{row.plaque}}</span>{{/if}}
+                                    {{#if row.returnedByLabel}}<span class="bcol-returned-by"><i class="fa-solid fa-circle-check" inert></i> {{row.returnedByLabel}}</span>{{/if}}
+                                    {{#if row.usedSummary}}<span class="bcol-used-summary"><i class="fa-solid fa-wand-sparkles" inert></i> {{row.usedSummary}}</span>{{/if}}
+                                </div>
+                                <details class="bcol-note">
+                                    <summary data-tooltip aria-label="{{localize 'BOB_COLLECTIBLES.Rows.NoteTooltip'}}">
+                                        <i class="fa-regular fa-note-sticky" inert></i>
+                                        {{#if row.note}}<span class="bcol-note-preview">{{row.note}}</span>{{else}}<span>{{localize "BOB_COLLECTIBLES.Rows.Note"}}</span>{{/if}}
+                                    </summary>
+                                    <input type="text" class="bcol-note-input" data-bcol-note data-item-id="{{row.id}}" value="{{row.note}}" maxlength="2000" placeholder="{{localize 'BOB_COLLECTIBLES.Rows.NotePlaceholder'}}" autocomplete="off">
+                                </details>
+                            </div>
+                        </div>
+                        <div class="bcol-row-actions">
+                            {{#if row.isFound}}
+                            <label class="bcol-carrier">
+                                <i class="fa-solid fa-user" inert></i>
+                                <span class="visually-hidden">{{localize "BOB_COLLECTIBLES.Carrier.Label"}}</span>
+                                <select data-bcol-carrier data-item-id="{{row.id}}">
+                                    {{#each row.carrierOptions as |option|}}
+                                    <option value="{{option.id}}"{{#if option.selected}} selected{{/if}}>{{option.name}}</option>
+                                    {{/each}}
+                                </select>
+                            </label>
+                            {{/if}}
+                            {{#if row.isAvailable}}<span class="bcol-available-pill"><i class="fa-solid fa-star" inert></i> {{row.availableLabel}}</span>{{/if}}
+                            {{#if row.pureLocked}}<span class="bcol-locked"><i class="fa-solid fa-lock" inert></i> {{row.pureWaitLabel}}</span>{{/if}}
+                            {{#if row.canMarkFound}}
+                            <button type="button" class="bcol-btn" data-bcol-action="mark-found" data-item-id="{{row.id}}">
+                                <i class="fa-solid fa-hand" inert></i> {{localize "BOB_COLLECTIBLES.Actions.MarkFound"}}
+                            </button>
+                            {{/if}}
+                            {{#if row.canUse}}
+                            <button type="button" class="bcol-btn primary" data-bcol-action="use-soulheart" data-item-id="{{row.id}}">
+                                <i class="fa-solid fa-wand-sparkles" inert></i> {{row.useLabel}}
+                            </button>
+                            {{/if}}
+                            {{#if row.canReturn}}
+                            <button type="button" class="bcol-btn primary" data-bcol-action="{{#if row.isArtwork}}return-artwork{{else}}install-gear{{/if}}" data-item-id="{{row.id}}">
+                                <i class="fa-solid fa-arrow-right-to-bracket" inert></i> {{row.returnLabel}}
+                            </button>
+                            {{/if}}
+                            {{#if row.canStore}}
+                            <button type="button" class="bcol-btn" data-bcol-action="store-remnant" data-item-id="{{row.id}}">
+                                <i class="fa-solid fa-box-archive" inert></i> {{localize "BOB_COLLECTIBLES.Actions.StoreRemnant"}}
+                            </button>
+                            {{/if}}
+                            {{#if row.canTake}}
+                            <button type="button" class="bcol-btn" data-bcol-action="take-remnant" data-item-id="{{row.id}}">
+                                <i class="fa-solid fa-hand-holding" inert></i> {{localize "BOB_COLLECTIBLES.Actions.TakeRemnant"}}
+                            </button>
+                            {{/if}}
+                            {{#if row.canHide}}
+                            <button type="button" class="bcol-btn subtle" data-bcol-action="hide-remnant" data-item-id="{{row.id}}">
+                                <i class="fa-solid fa-eye-slash" inert></i> {{localize "BOB_COLLECTIBLES.Actions.HideRemnant"}}
+                            </button>
+                            {{/if}}
+                            {{#if row.canRecover}}
+                            <button type="button" class="bcol-btn" data-bcol-action="recover-remnant" data-item-id="{{row.id}}">
+                                <i class="fa-solid fa-magnifying-glass" inert></i> {{localize "BOB_COLLECTIBLES.Actions.RecoverRemnant"}}
+                            </button>
+                            {{/if}}
+                            {{#if row.useBlockedHint}}<span class="bcol-hint-block"><i class="fa-solid fa-circle-info" inert></i> {{row.useBlockedHint}}</span>{{/if}}
+                        </div>
+                    </article>
+                    {{/each}}
+                </div>
+            </details>
+            {{/each}}
+        </section>
+        {{/if}}
+
+        {{#if ui.isPhantoms}}
+        <section class="bcol-view bcol-phantoms">
+            <div class="bcol-phantom-banner">
+                <div>
+                    <h3><i class="fa-solid fa-heart-pulse" inert></i> {{localize "BOB_COLLECTIBLES.Phantoms.Title"}}</h3>
+                    <p class="bcol-phantom-hp">{{phantoms.hpSummary}}</p>
+                    <p class="hint">{{localize "BOB_COLLECTIBLES.Phantoms.HpNote"}}</p>
+                </div>
+                <div class="bcol-phantom-badges">
+                    <span><i class="fa-solid fa-gem" inert></i> {{phantoms.rankSummary}}</span>
+                    <span><i class="fa-solid fa-star" inert></i> {{phantoms.pureSummary}}</span>
+                    <span><i class="fa-solid fa-hands-bound" inert></i> {{phantoms.angelicSummary}}</span>
+                </div>
+            </div>
+
+            {{#each phantoms.rows as |phantom|}}
+            <article class="bcol-phantom{{#if phantom.complete}} complete{{/if}}">
+                <header class="bcol-phantom-head">
+                    <div class="bcol-phantom-name">
+                        <h4>{{phantom.name}}</h4>
+                        <div class="bcol-phantom-tags">
+                            <span class="bcol-status-pill {{#if phantom.rescued}}status-returned{{else}}status-unknown{{/if}}">{{phantom.rescuedLabel}}</span>
+                            {{#if phantom.hpBonus}}<span class="bcol-hp-pill">+{{phantom.hpBonus}} HP</span>{{/if}}
+                        </div>
+                    </div>
+                    <div class="bcol-phantom-rank">
+                        <div class="bcol-pips" aria-label="{{phantom.nextLabel}}">
+                            {{#each phantom.pips as |pip|}}<span class="bcol-pip{{#if pip.filled}} filled{{/if}}"></span>{{/each}}
+                        </div>
+                        <span class="bcol-rank-text">{{phantom.nextLabel}}</span>
+                    </div>
+                </header>
+                <div class="bcol-phantom-cells">
+                    {{#each phantom.cells as |cell|}}
+                    {{#if cell}}
+                    <div class="bcol-phantom-cell status-{{cell.status}}{{#if cell.isFound}} is-found{{/if}}" data-bcol-row="{{cell.id}}">
+                        <div class="bcol-cell-head">
+                            <span class="bcol-tier-badge {{cell.tierClass}}">{{cell.tierLabel}}</span>
+                            <span class="bcol-cell-hp">{{cell.hpLabel}}</span>
+                        </div>
+                        <div class="bcol-cell-area">{{{cell.areaLink}}}</div>
+                        <div class="bcol-cell-status">
+                            <span class="bcol-status-pill status-{{cell.status}}">{{cell.statusLabel}}</span>
+                            {{#if cell.carrierName}}<span class="bcol-carrier-name"><i class="fa-solid fa-user" inert></i> {{cell.carrierName}}</span>{{/if}}
+                        </div>
+                        <div class="bcol-cell-actions">
+                            {{#if cell.canMarkFound}}
+                            <button type="button" class="bcol-btn small" data-bcol-action="mark-found" data-item-id="{{cell.id}}">
+                                <i class="fa-solid fa-hand" inert></i> {{localize "BOB_COLLECTIBLES.Actions.MarkFound"}}
+                            </button>
+                            {{/if}}
+                            {{#if cell.isFound}}
+                            <label class="bcol-carrier">
+                                <i class="fa-solid fa-user" inert></i>
+                                <span class="visually-hidden">{{localize "BOB_COLLECTIBLES.Carrier.Label"}}</span>
+                                <select data-bcol-carrier data-item-id="{{cell.id}}">
+                                    {{#each cell.carrierOptions as |option|}}
+                                    <option value="{{option.id}}"{{#if option.selected}} selected{{/if}}>{{option.name}}</option>
+                                    {{/each}}
+                                </select>
+                            </label>
+                            {{#if cell.canUse}}
+                            <button type="button" class="bcol-btn small primary" data-bcol-action="use-soulheart" data-item-id="{{cell.id}}">
+                                <i class="fa-solid fa-wand-sparkles" inert></i> {{localize "BOB_COLLECTIBLES.Actions.Use"}}
+                            </button>
+                            {{/if}}
+                            {{#if cell.useBlockedHint}}<span class="bcol-hint-block"><i class="fa-solid fa-circle-info" inert></i> {{cell.useBlockedHint}}</span>{{/if}}
+                            {{/if}}
+                            {{#if cell.isUsed}}<span class="bcol-done-text"><i class="fa-solid fa-circle-check" inert></i> {{cell.usedSummary}}</span>{{/if}}
+                        </div>
+                    </div>
+                    {{/if}}
+                    {{/each}}
+                </div>
+            </article>
+            {{/each}}
+
+            <div class="bcol-special-soulhearts">
+                <h3><i class="fa-solid fa-star" inert></i> {{localize "BOB_COLLECTIBLES.Phantoms.SpecialTitle"}}</h3>
+                <div class="bcol-special-cards">
+                    {{#each phantoms.pureRows as |row|}}
+                    <article class="bcol-special-card status-{{row.status}}" data-bcol-row="{{row.id}}">
+                        <div class="bcol-special-head">
+                            <span class="bcol-row-icon {{row.tierClass}}"><i class="{{row.categoryIcon}}" inert></i></span>
+                            <div class="bcol-special-title">
+                                <h4>{{row.itemName}}</h4>
+                                <div class="bcol-row-meta"><span class="bcol-tier-badge {{row.tierClass}}">{{row.tierLabel}}</span> <span class="bcol-area">{{{row.areaLink}}}</span></div>
+                            </div>
+                            <span class="bcol-status-pill status-{{row.status}}">{{row.statusLabel}}</span>
+                        </div>
+                        <p class="bcol-special-desc">{{localize "BOB_COLLECTIBLES.Phantoms.PureDesc"}}</p>
+                        <div class="bcol-row-actions">
+                            {{#if row.isFound}}
+                            <label class="bcol-carrier">
+                                <i class="fa-solid fa-user" inert></i>
+                                <select data-bcol-carrier data-item-id="{{row.id}}">
+                                    {{#each row.carrierOptions as |option|}}
+                                    <option value="{{option.id}}"{{#if option.selected}} selected{{/if}}>{{option.name}}</option>
+                                    {{/each}}
+                                </select>
+                            </label>
+                            {{/if}}
+                            {{#if row.isAvailable}}<span class="bcol-available-pill"><i class="fa-solid fa-star" inert></i> {{row.availableLabel}}</span>{{/if}}
+                            {{#if row.pureLocked}}<span class="bcol-locked"><i class="fa-solid fa-lock" inert></i> {{row.pureWaitLabel}}</span>{{/if}}
+                            {{#if row.canMarkFound}}
+                            <button type="button" class="bcol-btn" data-bcol-action="mark-found" data-item-id="{{row.id}}">
+                                <i class="fa-solid fa-hand" inert></i> {{localize "BOB_COLLECTIBLES.Actions.MarkFound"}}
+                            </button>
+                            {{/if}}
+                            {{#if row.canUse}}
+                            <button type="button" class="bcol-btn primary" data-bcol-action="use-soulheart" data-item-id="{{row.id}}">
+                                <i class="fa-solid fa-wand-sparkles" inert></i> {{row.useLabel}}
+                            </button>
+                            {{/if}}
+                            {{#if row.usedSummary}}<span class="bcol-done-text"><i class="fa-solid fa-circle-check" inert></i> {{row.usedSummary}}</span>{{/if}}
+                        </div>
+                    </article>
+                    {{/each}}
+                    {{#each phantoms.angelicRows as |row|}}
+                    <article class="bcol-special-card status-{{row.status}}" data-bcol-row="{{row.id}}">
+                        <div class="bcol-special-head">
+                            <span class="bcol-row-icon {{row.tierClass}}"><i class="{{row.categoryIcon}}" inert></i></span>
+                            <div class="bcol-special-title">
+                                <h4>{{row.itemName}}</h4>
+                                <div class="bcol-row-meta"><span class="bcol-tier-badge {{row.tierClass}}">{{row.tierLabel}}</span> <span class="bcol-area">{{{row.areaLink}}}</span></div>
+                            </div>
+                            <span class="bcol-status-pill status-{{row.status}}">{{row.statusLabel}}</span>
+                        </div>
+                        <p class="bcol-special-desc">{{localize "BOB_COLLECTIBLES.Phantoms.AngelicDesc"}}</p>
+                        <div class="bcol-row-actions">
+                            {{#if row.isFound}}
+                            <label class="bcol-carrier">
+                                <i class="fa-solid fa-user" inert></i>
+                                <select data-bcol-carrier data-item-id="{{row.id}}">
+                                    {{#each row.carrierOptions as |option|}}
+                                    <option value="{{option.id}}"{{#if option.selected}} selected{{/if}}>{{option.name}}</option>
+                                    {{/each}}
+                                </select>
+                            </label>
+                            {{/if}}
+                            {{#if row.canMarkFound}}
+                            <button type="button" class="bcol-btn" data-bcol-action="mark-found" data-item-id="{{row.id}}">
+                                <i class="fa-solid fa-hand" inert></i> {{localize "BOB_COLLECTIBLES.Actions.MarkFound"}}
+                            </button>
+                            {{/if}}
+                            {{#if row.canUse}}
+                            <button type="button" class="bcol-btn primary" data-bcol-action="use-soulheart" data-item-id="{{row.id}}">
+                                <i class="fa-solid fa-hands-bound" inert></i> {{row.useLabel}}
+                            </button>
+                            {{/if}}
+                            {{#if row.useBlockedHint}}<span class="bcol-hint-block"><i class="fa-solid fa-circle-info" inert></i> {{row.useBlockedHint}}</span>{{/if}}
+                            {{#if row.usedSummary}}<span class="bcol-done-text"><i class="fa-solid fa-circle-check" inert></i> {{row.usedSummary}}</span>{{/if}}
+                        </div>
+                    </article>
+                    {{/each}}
+                </div>
+            </div>
+        </section>
+        {{/if}}
+
+        {{#if ui.isEndings}}
+        <section class="bcol-view bcol-endings">
+            <div class="bcol-ending-header">
+                <div>
+                    <h3><i class="fa-solid fa-door-open" inert></i> {{localize "BOB_COLLECTIBLES.Endings.Title"}}</h3>
+                    <p class="hint">{{localize "BOB_COLLECTIBLES.Endings.Hint"}}</p>
+                </div>
+                <button type="button" class="bcol-boss-toggle{{#if endings.bossDefeated}} active{{/if}}" data-bcol-action="toggle-boss" data-tooltip aria-label="{{endings.bossHint}}">
+                    <i class="fa-solid {{#if endings.bossDefeated}}fa-square-check{{else}}fa-square{{/if}}" inert></i>
+                    <span>{{endings.bossToggleLabel}}</span>
+                </button>
+            </div>
+
+            <div class="bcol-ending-paths">
+                {{#each endings.paths as |path|}}
+                <article class="bcol-ending badge-{{path.badgeClass}}{{#if path.complete}} complete{{/if}}">
+                    <header class="bcol-ending-head">
+                        <div class="bcol-ending-title">
+                            <i class="{{path.icon}}" inert></i>
+                            <h4>{{path.title}}</h4>
+                        </div>
+                        <span class="bcol-status-pill badge-{{path.badgeClass}}">{{path.badge}}</span>
+                    </header>
+                    <p class="bcol-ending-desc">{{path.description}}</p>
+                    {{#if path.steps.length}}
+                    <ul class="bcol-ending-steps">
+                        {{#each path.steps as |step|}}
+                        <li class="{{#if step.done}}done{{/if}}">
+                            <i class="fa-solid {{#if step.done}}fa-circle-check{{else}}fa-circle{{/if}}" inert></i>
+                            <span>{{step.label}}</span>
+                        </li>
+                        {{/each}}
+                    </ul>
+                    {{/if}}
+                    {{#if path.action}}
+                    <div class="bcol-ending-action">
+                        {{#if path.action.action}}
+                        <button type="button" class="bcol-btn primary" data-bcol-action="{{path.action.action}}"{{#if path.action.itemId}} data-item-id="{{path.action.itemId}}"{{/if}}{{#if path.action.disabled}} disabled{{/if}}>
+                            {{path.action.label}}
+                        </button>
+                        {{else}}
+                        <button type="button" class="bcol-btn primary" disabled>{{path.action.label}}</button>
+                        {{/if}}
+                        {{#if path.action.hint}}<span class="bcol-hint-block"><i class="fa-solid fa-circle-info" inert></i> {{path.action.hint}}</span>{{/if}}
+                    </div>
+                    {{/if}}
+                    {{#if path.link}}
+                    <div class="bcol-ending-link">
+                        <span>{{path.linkLabel}}:</span> {{{path.link}}}
+                    </div>
+                    {{/if}}
+                </article>
+                {{/each}}
+            </div>
+
+            <div class="bcol-boons">
+                <h3><i class="fa-solid fa-hands-praying" inert></i> {{localize "BOB_COLLECTIBLES.Boons.Title"}}</h3>
+                <p class="hint">{{localize "BOB_COLLECTIBLES.Boons.Hint"}}</p>
+                {{#each endings.boons as |boon|}}
+                <article class="bcol-boon">
+                    <header class="bcol-boon-head">
+                        <h4>{{boon.title}}</h4>
+                        <span class="bcol-status-pill {{#if boon.moderate}}status-returned{{else}}status-unknown{{/if}}">{{boon.moderateLabel}}</span>
+                    </header>
+                    <p><strong>{{boon.minorTitle}}</strong> — {{boon.minorDescription}}</p>
+                    {{#if boon.hasMinorHolders}}
+                    <div class="bcol-boon-holders">
+                        {{#each boon.minorHolders as |holder|}}
+                        <span class="bcol-boon-chip">
+                            <i class="fa-solid fa-user" inert></i> {{holder.name}}
+                            <button type="button" data-bcol-action="mark-boon-used" data-boon-key="{{boon.key}}" data-actor-id="{{holder.actorId}}" data-tooltip aria-label="{{boon.usedLabel}}">
+                                <i class="fa-solid fa-check" inert></i>
+                            </button>
+                        </span>
+                        {{/each}}
+                    </div>
+                    {{else}}
+                    <p class="bcol-boon-empty">{{boon.emptyLabel}}</p>
+                    {{/if}}
+                    <p><strong>{{boon.moderateTitle}}</strong> — {{boon.moderateDescription}}</p>
+                </article>
+                {{/each}}
+            </div>
+        </section>
+        {{/if}}
+    </div>
+</div>

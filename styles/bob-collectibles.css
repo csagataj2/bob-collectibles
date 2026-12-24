@@ -1,0 +1,1809 @@
+/* Bastion of Blasphemies Collectibles — all selectors are module-prefixed. */
+
+#bastion-campaign-manager .panel.active[data-tab="specialItems"]:has(> .bob-collectibles) {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bob-collectibles {
+  --bcol-gold: var(--color-bastion-gold, #c9a227);
+  --bcol-red: var(--color-bastion-red, #8e2f2f);
+  --bcol-green: var(--color-bastion-green, #3f6b4f);
+  --bcol-text: var(--color-text-primary, #24201a);
+  --bcol-text-2: var(--color-text-secondary, #5b5143);
+  --bcol-text-3: var(--color-text-subtle, #756b5c);
+  --bcol-body-font: var(--font-bastion-body, "Signika", sans-serif);
+  --bcol-heading-font: var(--font-bastion-sans, "Signika", sans-serif);
+  --bcol-panel: rgba(255, 252, 244, 0.82);
+  --bcol-panel-solid: #fbf8f1;
+  --bcol-border: rgba(126, 96, 31, 0.35);
+  --bcol-amber: #9a6a12;
+  --bcol-blue: #2f5f86;
+  --bcol-green-text: #2e6540;
+  --bcol-danger: #a12f2a;
+  color: var(--bcol-text);
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  font-family: var(--bcol-body-font);
+  gap: 0.55rem;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bob-collectibles *,
+.bob-collectibles *::before,
+.bob-collectibles *::after {
+  box-sizing: border-box;
+}
+
+.bob-collectibles h2,
+.bob-collectibles h3,
+.bob-collectibles h4,
+.bob-collectibles p {
+  margin: 0;
+}
+
+.bob-collectibles button {
+  font-family: inherit;
+}
+
+/* Header */
+
+.bob-collectibles .bcol-header {
+  align-items: flex-start;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 0 1rem;
+}
+
+.bob-collectibles .bcol-heading {
+  min-width: 0;
+}
+
+.bob-collectibles .bcol-heading h2 {
+  align-items: center;
+  color: var(--bcol-text);
+  display: flex;
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-20, 1.25rem);
+  font-weight: 700;
+  gap: 0.45rem;
+  line-height: 1.2;
+}
+
+.bob-collectibles .bcol-heading h2 i {
+  color: var(--bcol-gold);
+}
+
+.bob-collectibles .bcol-heading .hint {
+  color: var(--bcol-text-2);
+  font-size: var(--font-size-12, 0.75rem);
+  line-height: 1.35;
+  margin-top: 0.2rem;
+}
+
+.bob-collectibles .bcol-journal-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--bcol-gold) 70%, transparent);
+  text-underline-offset: 2px;
+}
+
+.bob-collectibles .bcol-journal-link i {
+  color: var(--bcol-gold);
+  margin-right: 0.2rem;
+}
+
+.bob-collectibles .bcol-header-actions {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.3rem;
+}
+
+.bob-collectibles .bcol-icon-btn {
+  align-items: center;
+  background: var(--bcol-panel-solid);
+  border: 1px solid var(--bcol-border);
+  border-radius: 4px;
+  color: var(--bcol-text);
+  cursor: pointer;
+  display: inline-flex;
+  height: 1.9rem;
+  justify-content: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 1.9rem;
+}
+
+.bob-collectibles .bcol-icon-btn::-webkit-details-marker {
+  display: none;
+}
+
+.bob-collectibles .bcol-icon-btn:hover {
+  background: #efe7d5;
+  border-color: var(--bcol-gold);
+}
+
+.bob-collectibles .bcol-tools {
+  position: relative;
+}
+
+.bob-collectibles .bcol-tools-menu {
+  background: var(--bcol-panel-solid);
+  border: 1px solid var(--bcol-gold);
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(32, 25, 10, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 13rem;
+  padding: 0.35rem;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.25rem);
+  z-index: 30;
+}
+
+.bob-collectibles .bcol-tools:not([open]) .bcol-tools-menu {
+  display: none;
+}
+
+.bob-collectibles .bcol-tools-menu button {
+  align-items: center;
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  color: var(--bcol-text);
+  cursor: pointer;
+  display: flex;
+  font-size: var(--font-size-13, 0.8125rem);
+  gap: 0.45rem;
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+  width: 100%;
+}
+
+.bob-collectibles .bcol-tools-menu button:hover {
+  background: rgba(201, 162, 39, 0.18);
+}
+
+.bob-collectibles .bcol-tools-menu button.danger {
+  color: var(--bcol-danger);
+}
+
+.bob-collectibles .bcol-tools-menu hr {
+  border: none;
+  border-top: 1px solid var(--bcol-border);
+  margin: 0.2rem 0;
+}
+
+/* Legacy banner */
+
+.bob-collectibles .bcol-legacy-banner {
+  align-items: center;
+  background: #fdf3d7;
+  border: 1px solid var(--bcol-gold);
+  border-radius: 4px;
+  color: var(--bcol-text);
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.75rem;
+  justify-content: space-between;
+  margin: 0 1rem;
+  padding: 0.5rem 0.7rem;
+}
+
+.bob-collectibles .bcol-legacy-banner p {
+  font-size: var(--font-size-12, 0.75rem);
+  line-height: 1.35;
+  margin-top: 0.15rem;
+}
+
+.bob-collectibles .bcol-legacy-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.35rem;
+}
+
+/* Summary cards */
+
+.bob-collectibles .bcol-summary {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 0.45rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 0 1rem;
+}
+
+.bob-collectibles .bcol-summary-card {
+  align-items: stretch;
+  background: var(--bcol-panel);
+  border: 1px solid var(--bcol-border);
+  border-radius: 5px;
+  color: var(--bcol-text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: 0;
+  min-height: 4.65rem;
+  padding: 0.4rem 0.55rem;
+  text-align: left;
+  transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
+}
+
+.bob-collectibles .bcol-summary-card:hover,
+.bob-collectibles .bcol-summary-card.active {
+  background: #fffdf7;
+  border-color: var(--bcol-gold);
+}
+
+.bob-collectibles .bcol-summary-card.active {
+  box-shadow: inset 0 0 0 1px var(--bcol-gold);
+}
+
+.bob-collectibles .bcol-summary-card.complete {
+  background: color-mix(in srgb, var(--bcol-green) 15%, #fffdf7);
+  border-color: var(--bcol-green);
+}
+
+.bob-collectibles .bcol-summary-label {
+  align-items: center;
+  color: var(--bcol-text-2);
+  display: flex;
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-11, 0.6875rem);
+  font-weight: 700;
+  gap: 0.3rem;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.bob-collectibles .bcol-summary-card.soulhearts .bcol-summary-label i {
+  color: #a53636;
+}
+
+.bob-collectibles .bcol-summary-card.artwork .bcol-summary-label i {
+  color: #8a4e93;
+}
+
+.bob-collectibles .bcol-summary-card.gear .bcol-summary-label i {
+  color: #7c5a14;
+}
+
+.bob-collectibles .bcol-summary-card.remnant .bcol-summary-label i {
+  color: #3e6a4e;
+}
+
+.bob-collectibles .bcol-summary-main {
+  color: var(--bcol-text);
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-18, 1.125rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.bob-collectibles .bcol-summary-sub {
+  color: var(--bcol-text-2);
+  font-size: var(--font-size-12, 0.75rem);
+}
+
+.bob-collectibles .bcol-summary-foot {
+  color: var(--bcol-text-3);
+  font-size: var(--font-size-11, 0.6875rem);
+  line-height: 1.25;
+  margin-top: auto;
+}
+
+.bob-collectibles .bcol-progress {
+  accent-color: var(--bcol-gold);
+  height: 0.32rem;
+  margin: 0.15rem 0 0.05rem;
+  width: 100%;
+}
+
+/* Sub navigation */
+
+.bob-collectibles .bcol-subnav {
+  align-items: center;
+  border-bottom: 1px solid var(--bcol-border);
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.35rem;
+  padding: 0 1rem;
+}
+
+.bob-collectibles .bcol-subnav-tab {
+  align-items: center;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--bcol-text-2);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-13, 0.8125rem);
+  font-weight: 600;
+  gap: 0.35rem;
+  margin: 0 0 -1px;
+  padding: 0.38rem 0.6rem;
+  width: auto;
+}
+
+.bob-collectibles .bcol-subnav-tab:hover {
+  color: var(--bcol-text);
+}
+
+.bob-collectibles .bcol-subnav-tab.active {
+  border-bottom-color: var(--bcol-red);
+  color: var(--bcol-text);
+}
+
+.bob-collectibles .bcol-subnav-active {
+  align-items: center;
+  color: var(--bcol-text-3);
+  display: inline-flex;
+  font-size: var(--font-size-11, 0.6875rem);
+  gap: 0.3rem;
+  margin-left: auto;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Body */
+
+.bob-collectibles .bcol-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0.35rem 0.75rem 0.75rem;
+  scrollbar-gutter: stable;
+}
+
+.bob-collectibles .bcol-view {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-height: 0;
+}
+
+/* Shared controls */
+
+.bob-collectibles .bcol-btn {
+  align-items: center;
+  background: #f3ecdd;
+  border: 1px solid var(--bcol-border);
+  border-radius: 3px;
+  color: var(--bcol-text);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--bcol-body-font);
+  font-size: var(--font-size-12, 0.75rem);
+  font-weight: 600;
+  gap: 0.32rem;
+  justify-content: center;
+  line-height: 1.2;
+  margin: 0;
+  min-height: 1.7rem;
+  padding: 0.22rem 0.5rem;
+  white-space: nowrap;
+}
+
+.bob-collectibles .bcol-btn:hover:not(:disabled) {
+  background: #e9e0cc;
+  border-color: var(--bcol-gold);
+}
+
+.bob-collectibles .bcol-btn.primary {
+  background: var(--bcol-green);
+  border-color: var(--bcol-green);
+  color: #fffdf7;
+}
+
+.bob-collectibles .bcol-btn.primary:hover:not(:disabled) {
+  background: #315a40;
+  border-color: #315a40;
+}
+
+.bob-collectibles .bcol-btn.subtle {
+  background: transparent;
+  border-color: transparent;
+  color: var(--bcol-text-2);
+}
+
+.bob-collectibles .bcol-btn.subtle:hover:not(:disabled) {
+  background: rgba(126, 96, 31, 0.1);
+  border-color: var(--bcol-border);
+}
+
+.bob-collectibles .bcol-btn.small {
+  min-height: 1.5rem;
+  padding: 0.12rem 0.4rem;
+}
+
+.bob-collectibles .bcol-btn:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.7);
+  opacity: 0.5;
+}
+
+.bob-collectibles select,
+.bob-collectibles input[type="search"],
+.bob-collectibles input[type="text"] {
+  background: #fffdf8;
+  border: 1px solid var(--bcol-border);
+  border-radius: 3px;
+  color: var(--bcol-text);
+  font-family: var(--bcol-body-font);
+  font-size: var(--font-size-12, 0.75rem);
+  min-height: 1.7rem;
+  padding: 0.16rem 0.35rem;
+}
+
+.bob-collectibles select:focus,
+.bob-collectibles input:focus {
+  border-color: var(--bcol-gold);
+  box-shadow: 0 0 0 1px var(--bcol-gold);
+  outline: none;
+}
+
+.bob-collectibles .bcol-status-pill {
+  align-items: center;
+  background: #e8e1d2;
+  border: 1px solid rgba(90, 75, 45, 0.25);
+  border-radius: 999px;
+  color: var(--bcol-text-2);
+  display: inline-flex;
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-10, 0.625rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  padding: 0.12rem 0.45rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.bob-collectibles .bcol-status-pill.status-found,
+.bob-collectibles .bcol-status-pill.badge-pending {
+  background: #f6e6bf;
+  border-color: #d4ac54;
+  color: #6d4d0d;
+}
+
+.bob-collectibles .bcol-status-pill.status-returned,
+.bob-collectibles .bcol-status-pill.status-installed,
+.bob-collectibles .bcol-status-pill.status-used,
+.bob-collectibles .bcol-status-pill.status-stored,
+.bob-collectibles .bcol-status-pill.status-combined,
+.bob-collectibles .bcol-status-pill.badge-done {
+  background: #dcecdc;
+  border-color: #7da486;
+  color: #285436;
+}
+
+.bob-collectibles .bcol-status-pill.status-hidden {
+  background: #f0dcd9;
+  border-color: #cb8981;
+  color: #7e2b24;
+}
+
+.bob-collectibles .bcol-status-pill.badge-ready {
+  background: #f6e6bf;
+  border-color: #d4ac54;
+  color: #6d4d0d;
+}
+
+.bob-collectibles .bcol-status-pill.badge-neutral {
+  background: #e7e4dd;
+  color: var(--bcol-text-2);
+}
+
+.bob-collectibles .bcol-tier-badge {
+  background: #ede5d4;
+  border: 1px solid rgba(110, 90, 45, 0.3);
+  border-radius: 3px;
+  color: #59471e;
+  display: inline-flex;
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-10, 0.625rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.08rem 0.35rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.bob-collectibles .bcol-tier-badge.tier-greater {
+  background: #e7e2f3;
+  border-color: #9e8bbd;
+  color: #4c3870;
+}
+
+.bob-collectibles .bcol-tier-badge.tier-major {
+  background: #f5dfc9;
+  border-color: #c99157;
+  color: #764413;
+}
+
+.bob-collectibles .bcol-tier-badge.tier-pure {
+  background: #dceaf2;
+  border-color: #7fa5bd;
+  color: #214f6b;
+}
+
+.bob-collectibles .bcol-tier-badge.tier-angelic {
+  background: #f7edbe;
+  border-color: #d4b24e;
+  color: #6d5209;
+}
+
+.bob-collectibles .bcol-hint-block {
+  align-items: flex-start;
+  color: var(--bcol-text-3);
+  display: inline-flex;
+  font-size: var(--font-size-11, 0.6875rem);
+  gap: 0.25rem;
+  line-height: 1.3;
+  max-width: 14rem;
+  white-space: normal;
+}
+
+.bob-collectibles .bcol-locked {
+  align-items: center;
+  color: var(--bcol-text-3);
+  display: inline-flex;
+  font-size: var(--font-size-11, 0.6875rem);
+  font-style: italic;
+  gap: 0.3rem;
+  line-height: 1.3;
+  max-width: 15rem;
+  white-space: normal;
+}
+
+.bob-collectibles .bcol-available-pill {
+  align-items: center;
+  background: #fdf1c8;
+  border: 1px solid #d9b24d;
+  border-radius: 3px;
+  color: #6d4d0d;
+  display: inline-flex;
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-11, 0.6875rem);
+  font-weight: 700;
+  gap: 0.25rem;
+  padding: 0.15rem 0.4rem;
+}
+
+.bob-collectibles .bcol-done-text {
+  align-items: center;
+  color: var(--bcol-green-text);
+  display: inline-flex;
+  font-size: var(--font-size-12, 0.75rem);
+  font-weight: 600;
+  gap: 0.28rem;
+  line-height: 1.3;
+}
+
+.bob-collectibles .bcol-empty {
+  align-items: center;
+  background: var(--bcol-panel);
+  border: 1px dashed var(--bcol-border);
+  border-radius: 5px;
+  color: var(--bcol-text-2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  justify-content: center;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.bob-collectibles .bcol-empty i {
+  color: var(--bcol-gold);
+  font-size: 1.5rem;
+}
+
+/* Ledger filters */
+
+.bob-collectibles .bcol-filters {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  justify-content: space-between;
+  padding: 0 0.25rem;
+}
+
+.bob-collectibles .bcol-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.bob-collectibles .bcol-chip {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--bcol-border);
+  border-radius: 999px;
+  color: var(--bcol-text-2);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-11, 0.6875rem);
+  font-weight: 600;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.18rem 0.5rem;
+  width: auto;
+}
+
+.bob-collectibles .bcol-chip:hover {
+  background: #f1e9d8;
+  color: var(--bcol-text);
+}
+
+.bob-collectibles .bcol-chip.active {
+  background: var(--bcol-gold);
+  border-color: var(--bcol-gold);
+  color: #2a210e;
+}
+
+.bob-collectibles .bcol-chip-count {
+  background: rgba(0, 0, 0, 0.09);
+  border-radius: 999px;
+  font-size: 0.62rem;
+  padding: 0 0.28rem;
+}
+
+.bob-collectibles .bcol-filter-controls {
+  align-items: center;
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  justify-content: flex-end;
+}
+
+.bob-collectibles .bcol-filter-controls select[data-bcol-status] {
+  max-width: 9.5rem;
+  min-width: 7.5rem;
+  width: auto;
+}
+
+.bob-collectibles .bcol-search {
+  align-items: center;
+  display: flex;
+  position: relative;
+}
+
+.bob-collectibles .bcol-search i {
+  color: var(--bcol-text-3);
+  font-size: 0.72rem;
+  left: 0.4rem;
+  pointer-events: none;
+  position: absolute;
+}
+
+.bob-collectibles .bcol-search input {
+  padding-left: 1.45rem;
+  width: 11rem;
+}
+
+.bob-collectibles .bcol-current-toggle {
+  align-items: center;
+  color: var(--bcol-text-2);
+  display: inline-flex;
+  font-size: var(--font-size-11, 0.6875rem);
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.bob-collectibles .bcol-current-toggle input {
+  margin: 0;
+}
+
+/* Remnant banner */
+
+.bob-collectibles .bcol-remnant-banner {
+  align-items: center;
+  background: linear-gradient(90deg, rgba(63, 107, 79, 0.12), rgba(255, 252, 244, 0.75));
+  border: 1px solid rgba(63, 107, 79, 0.45);
+  border-radius: 5px;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 0.5rem 0.65rem;
+}
+
+.bob-collectibles .bcol-remnant-banner.combined {
+  background: linear-gradient(90deg, rgba(161, 47, 42, 0.12), rgba(255, 252, 244, 0.75));
+  border-color: rgba(161, 47, 42, 0.45);
+}
+
+.bob-collectibles .bcol-remnant-banner.sacrificed {
+  opacity: 0.85;
+}
+
+.bob-collectibles .bcol-remnant-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.bob-collectibles .bcol-remnant-title {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.bob-collectibles .bcol-remnant-title > i {
+  color: var(--bcol-green);
+}
+
+.bob-collectibles .bcol-remnant-counts {
+  color: var(--bcol-text-2);
+  font-size: var(--font-size-12, 0.75rem);
+}
+
+.bob-collectibles .bcol-warning {
+  align-items: flex-start;
+  color: #7b4b0d;
+  display: flex;
+  font-size: var(--font-size-11, 0.6875rem);
+  gap: 0.3rem;
+  line-height: 1.3;
+}
+
+.bob-collectibles .bcol-inline-select {
+  align-items: center;
+  color: var(--bcol-text-2);
+  display: flex;
+  font-size: var(--font-size-11, 0.6875rem);
+  gap: 0.35rem;
+}
+
+.bob-collectibles .bcol-remnant-actions {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.4rem;
+}
+
+/* Chapters and rows */
+
+.bob-collectibles .bcol-chapter {
+  background: var(--bcol-panel);
+  border: 1px solid var(--bcol-border);
+  border-radius: 5px;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.bob-collectibles .bcol-chapter > summary {
+  align-items: center;
+  background: rgba(201, 162, 39, 0.12);
+  color: var(--bcol-text);
+  cursor: pointer;
+  display: flex;
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-13, 0.8125rem);
+  font-weight: 700;
+  gap: 0.5rem;
+  justify-content: space-between;
+  list-style: none;
+  padding: 0.4rem 0.65rem;
+}
+
+.bob-collectibles .bcol-chapter > summary::-webkit-details-marker {
+  display: none;
+}
+
+.bob-collectibles .bcol-chapter > summary::before {
+  border-bottom: 2px solid var(--bcol-gold);
+  border-right: 2px solid var(--bcol-gold);
+  content: "";
+  display: inline-block;
+  flex: 0 0 auto;
+  height: 0.4rem;
+  margin-right: 0.1rem;
+  transform: rotate(45deg) translateY(-0.08rem);
+  transition: transform 120ms ease;
+  width: 0.4rem;
+}
+
+.bob-collectibles .bcol-chapter:not([open]) > summary::before {
+  transform: rotate(-45deg);
+}
+
+.bob-collectibles .bcol-chapter-title {
+  align-items: center;
+  display: inline-flex;
+  flex: 1 1 auto;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.bob-collectibles .bcol-chapter-progress {
+  color: var(--bcol-text-2);
+  flex: 0 0 auto;
+  font-size: var(--font-size-11, 0.6875rem);
+  font-weight: 600;
+}
+
+.bob-collectibles .bcol-badge.active {
+  background: var(--bcol-red);
+  border-radius: 3px;
+  color: #fff7e8;
+  font-size: var(--font-size-10, 0.625rem);
+  letter-spacing: 0.04em;
+  padding: 0.08rem 0.32rem;
+  text-transform: uppercase;
+}
+
+.bob-collectibles .bcol-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.bob-collectibles .bcol-row {
+  align-items: flex-start;
+  border-top: 1px solid rgba(126, 96, 31, 0.18);
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  padding: 0.42rem 0.55rem;
+  transition: background 100ms ease;
+}
+
+.bob-collectibles .bcol-row:first-child {
+  border-top: none;
+}
+
+.bob-collectibles .bcol-row:hover {
+  background: rgba(255, 253, 247, 0.8);
+}
+
+.bob-collectibles .bcol-row.bcol-drop-hover,
+.bob-collectibles .bcol-phantom-cell.bcol-drop-hover,
+.bob-collectibles .bcol-special-card.bcol-drop-hover {
+  background: #fdf1c8;
+  box-shadow: inset 0 0 0 2px var(--bcol-gold);
+}
+
+.bob-collectibles .bcol-row-main {
+  align-items: flex-start;
+  display: flex;
+  flex: 1 1 auto;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.bob-collectibles .bcol-row-icon {
+  align-items: center;
+  background: #efe6d4;
+  border: 1px solid rgba(126, 96, 31, 0.25);
+  border-radius: 4px;
+  color: #6d5620;
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 0.8rem;
+  height: 1.75rem;
+  justify-content: center;
+  width: 1.75rem;
+}
+
+.bob-collectibles .bcol-row-icon.tier-greater {
+  background: #ebe6f5;
+  color: #584185;
+}
+
+.bob-collectibles .bcol-row-icon.tier-major {
+  background: #f7e4cf;
+  color: #8c541d;
+}
+
+.bob-collectibles .bcol-row-icon.tier-pure {
+  background: #e1eef5;
+  color: #2a607e;
+}
+
+.bob-collectibles .bcol-row-icon.tier-angelic {
+  background: #fbf1c8;
+  color: #8a670c;
+}
+
+.bob-collectibles .bcol-row-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.bob-collectibles .bcol-row-title-line {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.bob-collectibles .bcol-row-title {
+  color: var(--bcol-text);
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-14, 0.875rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.bob-collectibles .bcol-phantom-badge {
+  align-items: center;
+  background: rgba(142, 47, 47, 0.1);
+  border: 1px solid rgba(142, 47, 47, 0.3);
+  border-radius: 3px;
+  color: #6f2a26;
+  display: inline-flex;
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-10, 0.625rem);
+  font-weight: 600;
+  gap: 0.22rem;
+  padding: 0.08rem 0.32rem;
+  white-space: nowrap;
+}
+
+.bob-collectibles .bcol-row-meta {
+  align-items: center;
+  color: var(--bcol-text-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.5rem;
+  font-size: var(--font-size-12, 0.75rem);
+  line-height: 1.35;
+}
+
+.bob-collectibles .bcol-plaque {
+  color: var(--bcol-text-3);
+  font-style: italic;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bob-collectibles .bcol-returned-by,
+.bob-collectibles .bcol-used-summary {
+  align-items: center;
+  color: var(--bcol-green-text);
+  display: inline-flex;
+  font-size: var(--font-size-11, 0.6875rem);
+  gap: 0.25rem;
+}
+
+.bob-collectibles .bcol-note {
+  color: var(--bcol-text-3);
+  font-size: var(--font-size-11, 0.6875rem);
+  margin-top: 0.05rem;
+  max-width: 100%;
+}
+
+.bob-collectibles .bcol-note > summary {
+  align-items: center;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 0.25rem;
+  list-style: none;
+  max-width: 100%;
+}
+
+.bob-collectibles .bcol-note > summary::-webkit-details-marker {
+  display: none;
+}
+
+.bob-collectibles .bcol-note-preview {
+  color: var(--bcol-text-2);
+  font-style: italic;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 28rem;
+}
+
+.bob-collectibles .bcol-note-input {
+  margin-top: 0.25rem;
+  width: min(100%, 26rem);
+}
+
+.bob-collectibles .bcol-row-actions {
+  align-items: center;
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  justify-content: flex-end;
+  max-width: 62%;
+}
+
+.bob-collectibles .bcol-carrier {
+  align-items: center;
+  background: rgba(255, 253, 247, 0.8);
+  border: 1px solid var(--bcol-border);
+  border-radius: 3px;
+  color: var(--bcol-text-3);
+  display: inline-flex;
+  gap: 0.22rem;
+  margin: 0;
+  max-width: 100%;
+  padding: 0 0.28rem;
+  white-space: nowrap;
+}
+
+.bob-collectibles .bcol-carrier select {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  font-size: var(--font-size-11, 0.6875rem);
+  max-width: 8.5rem;
+  min-height: 1.6rem;
+  padding: 0 0.15rem;
+}
+
+.bob-collectibles .bcol-carrier select:focus {
+  box-shadow: none;
+}
+
+/* Phantom view */
+
+.bob-collectibles .bcol-phantom-banner {
+  align-items: flex-start;
+  background: linear-gradient(120deg, rgba(142, 47, 47, 0.1), rgba(255, 252, 244, 0.8));
+  border: 1px solid var(--bcol-border);
+  border-radius: 5px;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 0.55rem 0.7rem;
+}
+
+.bob-collectibles .bcol-phantom-banner h3,
+.bob-collectibles .bcol-special-soulhearts > h3,
+.bob-collectibles .bcol-ending-header h3,
+.bob-collectibles .bcol-boons > h3 {
+  align-items: center;
+  color: var(--bcol-text);
+  display: flex;
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-16, 1rem);
+  font-weight: 700;
+  gap: 0.35rem;
+}
+
+.bob-collectibles .bcol-phantom-banner h3 i {
+  color: #a53636;
+}
+
+.bob-collectibles .bcol-phantom-hp {
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-14, 0.875rem);
+  font-weight: 700;
+  margin-top: 0.15rem;
+}
+
+.bob-collectibles .bcol-phantom-banner .hint {
+  color: var(--bcol-text-2);
+  font-size: var(--font-size-11, 0.6875rem);
+  line-height: 1.35;
+  margin-top: 0.1rem;
+}
+
+.bob-collectibles .bcol-phantom-badges {
+  align-items: flex-end;
+  color: var(--bcol-text-2);
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  font-size: var(--font-size-11, 0.6875rem);
+  gap: 0.2rem;
+  text-align: right;
+}
+
+.bob-collectibles .bcol-phantom {
+  background: var(--bcol-panel);
+  border: 1px solid var(--bcol-border);
+  border-radius: 5px;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.bob-collectibles .bcol-phantom.complete {
+  border-color: var(--bcol-green);
+}
+
+.bob-collectibles .bcol-phantom-head {
+  align-items: center;
+  background: rgba(201, 162, 39, 0.1);
+  border-bottom: 1px solid rgba(126, 96, 31, 0.2);
+  display: flex;
+  gap: 0.6rem;
+  justify-content: space-between;
+  padding: 0.4rem 0.55rem;
+}
+
+.bob-collectibles .bcol-phantom-name {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  min-width: 0;
+}
+
+.bob-collectibles .bcol-phantom-name h4 {
+  color: var(--bcol-text);
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-14, 0.875rem);
+  font-weight: 700;
+}
+
+.bob-collectibles .bcol-phantom-tags {
+  align-items: center;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.bob-collectibles .bcol-hp-pill {
+  background: #e3efdf;
+  border: 1px solid #86ac82;
+  border-radius: 999px;
+  color: #2c5a33;
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-10, 0.625rem);
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+}
+
+.bob-collectibles .bcol-phantom-rank {
+  align-items: center;
+  display: flex;
+  flex: 0 1 auto;
+  gap: 0.45rem;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.bob-collectibles .bcol-pips {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 0.18rem;
+}
+
+.bob-collectibles .bcol-pip {
+  background: #e2dac9;
+  border: 1px solid rgba(110, 90, 45, 0.35);
+  border-radius: 50%;
+  display: inline-block;
+  height: 0.62rem;
+  width: 0.62rem;
+}
+
+.bob-collectibles .bcol-pip.filled {
+  background: var(--bcol-gold);
+  border-color: #9c7a1e;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.bob-collectibles .bcol-rank-text {
+  color: var(--bcol-text-2);
+  font-size: var(--font-size-11, 0.6875rem);
+  line-height: 1.25;
+  text-align: right;
+}
+
+.bob-collectibles .bcol-phantom-cells {
+  display: grid;
+  gap: 0.4rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0.45rem 0.55rem 0.55rem;
+}
+
+.bob-collectibles .bcol-phantom-cell {
+  background: rgba(255, 253, 248, 0.82);
+  border: 1px solid rgba(126, 96, 31, 0.22);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 0;
+  padding: 0.35rem 0.4rem;
+}
+
+.bob-collectibles .bcol-phantom-cell.is-found {
+  background: #fffaf0;
+  border-color: #d4ac54;
+}
+
+.bob-collectibles .bcol-phantom-cell.status-used {
+  background: rgba(220, 236, 220, 0.45);
+  border-color: rgba(63, 107, 79, 0.45);
+}
+
+.bob-collectibles .bcol-cell-head,
+.bob-collectibles .bcol-cell-status,
+.bob-collectibles .bcol-cell-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.bob-collectibles .bcol-cell-head {
+  justify-content: space-between;
+}
+
+.bob-collectibles .bcol-cell-hp {
+  color: var(--bcol-text-3);
+  font-size: var(--font-size-10, 0.625rem);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bob-collectibles .bcol-cell-area {
+  font-size: var(--font-size-12, 0.75rem);
+  min-height: 1.15rem;
+}
+
+.bob-collectibles .bcol-carrier-name {
+  align-items: center;
+  color: var(--bcol-text-2);
+  display: inline-flex;
+  font-size: var(--font-size-11, 0.6875rem);
+  gap: 0.2rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.bob-collectibles .bcol-cell-actions {
+  margin-top: auto;
+}
+
+.bob-collectibles .bcol-cell-actions .bcol-carrier {
+  width: 100%;
+}
+
+.bob-collectibles .bcol-cell-actions .bcol-carrier select {
+  flex: 1 1 auto;
+  max-width: none;
+}
+
+/* Special soulhearts */
+
+.bob-collectibles .bcol-special-soulhearts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.1rem;
+}
+
+.bob-collectibles .bcol-special-soulhearts > h3 i {
+  color: var(--bcol-gold);
+}
+
+.bob-collectibles .bcol-special-cards {
+  display: grid;
+  gap: 0.45rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.bob-collectibles .bcol-special-card {
+  background: var(--bcol-panel);
+  border: 1px solid var(--bcol-border);
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  padding: 0.45rem 0.55rem;
+}
+
+.bob-collectibles .bcol-special-head {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.bob-collectibles .bcol-special-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bob-collectibles .bcol-special-title h4 {
+  color: var(--bcol-text);
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-14, 0.875rem);
+  font-weight: 700;
+}
+
+.bob-collectibles .bcol-special-desc {
+  color: var(--bcol-text-2);
+  font-size: var(--font-size-11, 0.6875rem);
+  line-height: 1.35;
+}
+
+.bob-collectibles .bcol-special-card .bcol-row-actions {
+  justify-content: flex-start;
+  max-width: none;
+}
+
+/* Endings */
+
+.bob-collectibles .bcol-ending-header {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 0 0.1rem;
+}
+
+.bob-collectibles .bcol-ending-header h3 i {
+  color: var(--bcol-red);
+}
+
+.bob-collectibles .bcol-ending-header .hint {
+  color: var(--bcol-text-2);
+  font-size: var(--font-size-11, 0.6875rem);
+  line-height: 1.35;
+  margin-top: 0.15rem;
+}
+
+.bob-collectibles .bcol-boss-toggle {
+  align-items: center;
+  background: #f2ebdc;
+  border: 1px solid var(--bcol-border);
+  border-radius: 4px;
+  color: var(--bcol-text-2);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-12, 0.75rem);
+  font-weight: 700;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.35rem 0.55rem;
+  white-space: nowrap;
+  width: auto;
+}
+
+.bob-collectibles .bcol-boss-toggle:hover {
+  border-color: var(--bcol-gold);
+}
+
+.bob-collectibles .bcol-boss-toggle.active {
+  background: #dcecdc;
+  border-color: #7da486;
+  color: #285436;
+}
+
+.bob-collectibles .bcol-ending-paths {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.bob-collectibles .bcol-ending {
+  background: var(--bcol-panel);
+  border: 1px solid var(--bcol-border);
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.5rem 0.6rem;
+}
+
+.bob-collectibles .bcol-ending.badge-ready {
+  background: #fffaf0;
+  border-color: #d4ac54;
+}
+
+.bob-collectibles .bcol-ending.complete {
+  background: color-mix(in srgb, var(--bcol-green) 13%, #fffdf7);
+  border-color: var(--bcol-green);
+}
+
+.bob-collectibles .bcol-ending-head {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.4rem;
+  justify-content: space-between;
+}
+
+.bob-collectibles .bcol-ending-title {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.bob-collectibles .bcol-ending-title > i {
+  color: var(--bcol-red);
+  font-size: 0.82rem;
+  margin-top: 0.12rem;
+}
+
+.bob-collectibles .bcol-ending-title h4 {
+  color: var(--bcol-text);
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-14, 0.875rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.bob-collectibles .bcol-ending-desc {
+  color: var(--bcol-text-2);
+  font-size: var(--font-size-11, 0.6875rem);
+  line-height: 1.35;
+}
+
+.bob-collectibles .bcol-ending-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bob-collectibles .bcol-ending-steps li {
+  align-items: flex-start;
+  color: var(--bcol-text-2);
+  display: flex;
+  font-size: var(--font-size-12, 0.75rem);
+  gap: 0.35rem;
+  line-height: 1.3;
+}
+
+.bob-collectibles .bcol-ending-steps li i {
+  color: #b7a98b;
+  font-size: 0.72rem;
+  margin-top: 0.13rem;
+}
+
+.bob-collectibles .bcol-ending-steps li.done {
+  color: var(--bcol-green-text);
+}
+
+.bob-collectibles .bcol-ending-steps li.done i {
+  color: var(--bcol-green);
+}
+
+.bob-collectibles .bcol-ending-action {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: auto;
+}
+
+.bob-collectibles .bcol-ending-link {
+  align-items: center;
+  color: var(--bcol-text-3);
+  display: flex;
+  font-size: var(--font-size-11, 0.6875rem);
+  gap: 0.25rem;
+  margin-top: auto;
+}
+
+/* Boons */
+
+.bob-collectibles .bcol-boons {
+  background: var(--bcol-panel);
+  border: 1px solid var(--bcol-border);
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.55rem 0.65rem;
+}
+
+.bob-collectibles .bcol-boons > h3 i {
+  color: var(--bcol-gold);
+}
+
+.bob-collectibles .bcol-boons > .hint {
+  color: var(--bcol-text-2);
+  font-size: var(--font-size-11, 0.6875rem);
+  line-height: 1.35;
+}
+
+.bob-collectibles .bcol-boon {
+  border-top: 1px solid rgba(126, 96, 31, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: 0.4rem;
+}
+
+.bob-collectibles .bcol-boon-head {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.bob-collectibles .bcol-boon-head h4 {
+  color: var(--bcol-text);
+  font-family: var(--bcol-heading-font);
+  font-size: var(--font-size-13, 0.8125rem);
+  font-weight: 700;
+}
+
+.bob-collectibles .bcol-boon p {
+  color: var(--bcol-text-2);
+  font-size: var(--font-size-12, 0.75rem);
+  line-height: 1.35;
+}
+
+.bob-collectibles .bcol-boon p strong {
+  color: var(--bcol-text);
+}
+
+.bob-collectibles .bcol-boon-holders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.bob-collectibles .bcol-boon-chip {
+  align-items: center;
+  background: #f6e9c8;
+  border: 1px solid #d4ac54;
+  border-radius: 999px;
+  color: #5f450f;
+  display: inline-flex;
+  font-size: var(--font-size-11, 0.6875rem);
+  font-weight: 600;
+  gap: 0.25rem;
+  padding: 0.12rem 0.2rem 0.12rem 0.45rem;
+}
+
+.bob-collectibles .bcol-boon-chip button {
+  align-items: center;
+  background: rgba(255, 253, 248, 0.65);
+  border: 1px solid #c69d44;
+  border-radius: 50%;
+  color: #5f450f;
+  cursor: pointer;
+  display: inline-flex;
+  height: 1.15rem;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  width: 1.15rem;
+}
+
+.bob-collectibles .bcol-boon-chip button:hover {
+  background: var(--bcol-green);
+  border-color: var(--bcol-green);
+  color: #fffdf7;
+}
+
+.bob-collectibles .bcol-boon-empty {
+  color: var(--bcol-text-3) !important;
+  font-style: italic;
+}
+
+/* Chat cards */
+
+.bob-collectibles-chat-card {
+  background: linear-gradient(180deg, rgba(255, 250, 238, 0.95), rgba(247, 241, 228, 0.95));
+  border: 1px solid #c9a227;
+  border-radius: 5px;
+  color: #2b2418;
+  font-family: var(--font-primary, "Signika", sans-serif);
+  padding: 0.5rem 0.65rem;
+}
+
+.bob-collectibles-chat-card.tone-milestone {
+  border-color: #3f6b4f;
+  background: linear-gradient(180deg, rgba(243, 250, 240, 0.97), rgba(228, 241, 225, 0.95));
+}
+
+.bob-collectibles-chat-card.tone-danger {
+  border-color: #8e2f2f;
+  background: linear-gradient(180deg, rgba(253, 243, 238, 0.97), rgba(244, 228, 221, 0.95));
+}
+
+.bob-collectibles-chat-card .bcol-chat-header {
+  align-items: center;
+  display: flex;
+  font-size: 1rem;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+}
+
+.bob-collectibles-chat-card .bcol-chat-header i {
+  color: #9a6a12;
+}
+
+.bob-collectibles-chat-card.tone-milestone .bcol-chat-header i {
+  color: #3f6b4f;
+}
+
+.bob-collectibles-chat-card .bcol-chat-intro {
+  font-size: 0.875rem;
+  line-height: 1.35;
+  margin: 0 0 0.25rem;
+}
+
+.bob-collectibles-chat-card .bcol-chat-list {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  list-style: disc;
+  margin: 0.2rem 0 0.1rem 1.05rem;
+  padding: 0;
+}
+
+.bob-collectibles-chat-card .bcol-chat-list li + li {
+  margin-top: 0.12rem;
+}
+
+.bob-collectibles-chat-card .bcol-chat-note {
+  color: #63563f;
+  font-size: 0.75rem;
+  font-style: italic;
+  margin-top: 0.25rem;
+}
+
+/* Dialog bits */
+
+.bob-collectibles-dialog {
+  font-family: var(--font-primary, "Signika", sans-serif);
+}
+
+.bob-collectibles-dialog .bcol-dialog-summary {
+  line-height: 1.4;
+  margin-bottom: 0.5rem;
+}
+
+.bob-collectibles-dialog .bcol-dialog-warning {
+  background: rgba(201, 162, 39, 0.14);
+  border-left: 3px solid #c9a227;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  margin: 0.5rem 0;
+  padding: 0.35rem 0.5rem;
+}
+
+.bob-collectibles-dialog .form-group {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  margin: 0.45rem 0;
+}
+
+.bob-collectibles-dialog .form-group > label {
+  flex: 0 0 auto;
+  font-weight: 600;
+}
+
+.bob-collectibles-dialog .form-group > select,
+.bob-collectibles-dialog .form-group > input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bob-collectibles-dialog .bcol-dialog-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bob-collectibles-dialog .bcol-dialog-checks li {
+  font-size: 0.8125rem;
+}
+
+.bob-collectibles-dialog .bcol-dialog-checks li.ok {
+  color: #2e6540;
+}
+
+.bob-collectibles-dialog .bcol-dialog-checks li.missing {
+  color: #8a2f2a;
+}
+
+.bob-collectibles-dialog .bcol-legacy-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.bob-collectibles-dialog h4 {
+  font-family: var(--font-primary, "Signika", sans-serif);
+  font-size: 0.9rem;
+  margin: 0.45rem 0 0.15rem;
+}
+
+.bob-collectibles-dialog .hint {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  margin: 0;
+  opacity: 0.8;
+}
+
+.bob-collectibles-dialog .bcol-legacy-checks {
+  display: grid;
+  gap: 0.2rem 0.65rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0.25rem 0 0.4rem;
+  max-height: 10.5rem;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+}
+
+.bob-collectibles-dialog .bcol-legacy-check {
+  align-items: flex-start;
+  display: flex;
+  font-size: 0.78rem;
+  gap: 0.35rem;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.bob-collectibles-dialog .bcol-legacy-check input[type="checkbox"] {
+  flex: 0 0 auto;
+  height: 0.95rem;
+  margin: 0.12rem 0 0;
+  width: 0.95rem;
+}
+
+.bob-collectibles-dialog .bcol-legacy-check small {
+  display: block;
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+.bob-collectibles-dialog .bcol-legacy-row {
+  align-items: center;
+  border-bottom: 1px solid rgba(100, 80, 40, 0.25);
+  display: grid;
+  gap: 0.4rem;
+  grid-template-columns: 8rem 5rem 1fr;
+  padding-bottom: 0.35rem;
+}
+
+.bob-collectibles-dialog .bcol-legacy-row small {
+  opacity: 0.8;
+}
+
+@media (max-width: 720px) {
+  .bob-collectibles .bcol-summary,
+  .bob-collectibles .bcol-special-cards,
+  .bob-collectibles .bcol-ending-paths {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bob-collectibles .bcol-phantom-cells {
+    grid-template-columns: 1fr;
+  }
+}
