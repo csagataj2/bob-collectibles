@@ -133,7 +133,7 @@ Install with this manifest URL in Foundry's **Add-on Modules → Install Module*
 https://github.com/csagataj2/bob-collectibles/releases/latest/download/module.json
 ```
 
-Enable **Bastion of Blasphemies Collectibles** in your world and reload. Open the Campaign Manager and select **Special Items**. The existing Open Campaign Manager macro continues to work unchanged.
+Enable **Bastion of Blasphemies Collectibles** in your world and reload. Open the Campaign Manager and select **Special Items**. The existing Open Campaign Manager macro continues to work unchanged. Detaching the Campaign Manager into its own window resizes it to fit the active Special Items tab and keeps it within the available screen space.
 
 ## Module settings
 

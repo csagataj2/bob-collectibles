@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 - 2026-12-24
+
+- Kept the Collectibles panel at the correct height when the Campaign Manager is detached into its own window.
+- Resized detached windows with the active tab, kept them within the screen's available space, and restored the correct size after re-attaching.
+- Kept the tall panel layout stable when switching between Special Items and the companion Research panel.
+- Fixed Collectibles controls, filters, search, chapter toggles, and tracker tools when used inside a detached window.
+
 ## 1.0.0 - 2026-12-24
 
 Initial release.

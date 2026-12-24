@@ -381,6 +381,94 @@ class CollectiblesController {
     return direct?.dataset.tab ?? null;
   }
 
+  /** @param {Application} app */
+  #isPrimaryDetached(app) {
+    return Boolean(app?.window?.windowId && app.window.windowId === app.id);
+  }
+
+  /** @param {Application} app @param {number} delay */
+  #scheduleHeightSync(app, delay) {
+    const entry = this.#apps.get(app);
+    if (!entry) return;
+    if (entry.syncTimer !== null && entry.syncTimer !== undefined) window.clearTimeout(entry.syncTimer);
+    entry.syncTimer = window.setTimeout(() => {
+      entry.syncTimer = null;
+      this.syncHeight(app);
+    }, delay);
+  }
+
+  /**
+   * Size a primary application in a detached window. Updates the application position,
+   * inline screen constraints, and the popup's outer window size together.
+   * @param {Application} app
+   * @param {number} targetHeight
+   */
+  #fitDetachedWindow(app, targetHeight) {
+    if (!this.#isPrimaryDetached(app)) return;
+    const element = app.element;
+    const win = element?.ownerDocument?.defaultView;
+    if (!win || win === window) return;
+
+    const scale = Math.max(0.1, Number(app.position.scale) || 1);
+    const browserWidth = Math.max(0, (win.outerWidth ?? win.innerWidth) - win.innerWidth);
+    const browserHeight = Math.max(0, (win.outerHeight ?? win.innerHeight) - win.innerHeight);
+    const screenWidth = Number(win.screen?.availWidth ?? win.screen?.width ?? win.innerWidth);
+    const screenHeight = Number(win.screen?.availHeight ?? win.screen?.height ?? win.innerHeight);
+    const maxInnerWidth = Math.max(1, screenWidth - browserWidth);
+    const maxInnerHeight = Math.max(1, screenHeight - browserHeight);
+
+    const rect = element.getBoundingClientRect();
+    const configuredWidth = Number(app.options?.position?.width);
+    const positionWidth = Number(app.position.width);
+    const currentWidth = Number.isFinite(configuredWidth) && configuredWidth > 0
+      ? configuredWidth
+      : (Number.isFinite(positionWidth) && positionWidth > 0 ? positionWidth : rect.width / scale);
+    const computedStyle = win.getComputedStyle(element);
+    const minHeight = Number.parseFloat(computedStyle.minHeight) || 0;
+    const desiredWidth = Math.max(1, Math.min(currentWidth, maxInnerWidth / scale));
+    const desiredHeight = Math.max(minHeight, Math.min(targetHeight, maxInnerHeight / scale));
+    const outerWidth = Math.max(1, Math.round(desiredWidth * scale + browserWidth));
+    const outerHeight = Math.max(1, Math.round(desiredHeight * scale + browserHeight));
+    const expectedMaxWidth = `min(${maxInnerWidth / scale}px, 100vw)`;
+    const expectedMaxHeight = `min(${maxInnerHeight / scale}px, 100vh)`;
+
+    const needsResize = Math.abs(win.innerWidth - desiredWidth * scale) > 1
+      || Math.abs(win.innerHeight - desiredHeight * scale) > 1;
+    const positionHeight = Number(app.position.height);
+    const needsPosition = Math.abs(rect.height - desiredHeight * scale) > 1
+      || Math.abs(rect.width - desiredWidth * scale) > 1
+      || Math.abs(Number(app.position.width) - desiredWidth) > 1
+      || !Number.isFinite(positionHeight) || Math.abs(positionHeight - desiredHeight) > 1
+      || Math.abs(Number(app.position.left) || 0) > 1
+      || Math.abs(Number(app.position.top) || 0) > 1
+      || element.style.maxWidth !== expectedMaxWidth
+      || element.style.maxHeight !== expectedMaxHeight;
+
+    const apply = () => {
+      if (!element.isConnected || element.ownerDocument?.defaultView !== win
+        || !this.#isPrimaryDetached(app)) return;
+      Object.assign(element.style, {maxWidth: "", maxHeight: ""});
+      app.setPosition({width: desiredWidth, height: desiredHeight, left: 0, top: 0});
+      Object.assign(element.style, {maxWidth: expectedMaxWidth, maxHeight: expectedMaxHeight});
+    };
+
+    if (!needsResize && !needsPosition) return;
+    if (needsResize) {
+      const onResize = () => apply();
+      win.addEventListener("resize", onResize);
+      window.setTimeout(() => {
+        if (!win.closed) win.removeEventListener("resize", onResize);
+      }, 1500);
+    }
+    Object.assign(element.style, {maxWidth: "", maxHeight: ""});
+    if (needsResize) win.resizeTo(outerWidth, outerHeight);
+    apply();
+    if (needsResize) {
+      window.setTimeout(apply, 100);
+      window.setTimeout(apply, 400);
+    }
+  }
+
   async attach(app) {
     if (app?.id !== MANAGER_ID || !app.element) return;
     const panel = this.#getPanel(app.element);
@@ -388,8 +476,12 @@ class CollectiblesController {
 
     let entry = this.#apps.get(app);
     if (!entry) {
-      entry = {abort: null, baseHeight: null, renderToken: 0};
+      entry = {abort: null, baseHeight: null, renderToken: 0, syncTimer: null};
       this.#apps.set(app, entry);
+    }
+    if (entry.syncTimer !== null && entry.syncTimer !== undefined) {
+      window.clearTimeout(entry.syncTimer);
+      entry.syncTimer = null;
     }
     entry.abort?.abort();
     entry.abort = new AbortController();
@@ -432,8 +524,19 @@ class CollectiblesController {
       if (height > 0) entry.baseHeight = height;
     }
     if (!entry.baseHeight) return;
-    const isActive = this.#getActiveTab(app) === "specialItems";
-    const target = isActive
+
+    const activeTab = this.#getActiveTab(app);
+    const isCollectibles = activeTab === "specialItems";
+    const isResearch = activeTab === "research"
+      && Boolean(app.element.querySelector(".panel[data-tab='research'] .bob-research-manager"));
+    const isTall = isCollectibles || isResearch;
+
+    if (this.#isPrimaryDetached(app)) {
+      this.#fitDetachedWindow(app, isTall ? entry.baseHeight * 2 : entry.baseHeight);
+      return;
+    }
+
+    const target = isTall
       ? Math.max(entry.baseHeight, Math.min(entry.baseHeight * 2, Math.max(640, window.innerHeight - 60)))
       : entry.baseHeight;
     const current = app.element.getBoundingClientRect().height;
@@ -508,10 +611,15 @@ class CollectiblesController {
     }
   }
 
+  #eventElement(target) {
+    if (!target) return null;
+    if (target.nodeType === 1 && typeof target.closest === "function") return target;
+    return target.parentElement ?? null;
+  }
+
   #onToggle(app, event) {
-    const target = event.target;
-    if (!(target instanceof HTMLDetailsElement)) return;
-    if (!target.matches("details[data-bcol-chapter]")) return;
+    const target = this.#eventElement(event.target);
+    if (!target?.matches?.("details[data-bcol-chapter]")) return;
     const key = target.dataset.bcolChapter;
     if (!key) return;
     if (target.open) this.ui.closedChapters.delete(key);
@@ -519,10 +627,12 @@ class CollectiblesController {
   }
 
   #onClick(app, event) {
-    const target = event.target instanceof Element ? event.target : null;
+    const target = this.#eventElement(event.target);
     if (!target) return;
-    if (target.closest("a[data-tab]")) {
-      window.setTimeout(() => this.syncHeight(app), 30);
+    const tabLink = target.closest("a[data-tab]");
+    if (tabLink) {
+      // Detached windows are also sized by other companion panels on tab clicks.
+      this.#scheduleHeightSync(app, this.#isPrimaryDetached(app) ? 160 : 30);
     }
     const panel = target.closest(".bob-collectibles");
     if (!panel) return;
@@ -540,8 +650,8 @@ class CollectiblesController {
   }
 
   #onChange(app, event) {
-    const target = event.target;
-    if (!(target instanceof Element) || !target.closest(".bob-collectibles")) return;
+    const target = this.#eventElement(event.target);
+    if (!target || !target.closest(".bob-collectibles")) return;
     if (target.matches("select[data-bcol-carrier]")) {
       event.stopPropagation();
       event.stopImmediatePropagation();
@@ -584,8 +694,8 @@ class CollectiblesController {
   }
 
   #onInput(app, event) {
-    const target = event.target;
-    if (!(target instanceof HTMLElement) || !target.matches("input[data-bcol-search]")) return;
+    const target = this.#eventElement(event.target);
+    if (!target?.matches?.("input[data-bcol-search]")) return;
     event.stopPropagation();
     event.stopImmediatePropagation();
     const value = target.value ?? "";
@@ -599,8 +709,7 @@ class CollectiblesController {
   }
 
   #dropTarget(event) {
-    const target = event.target instanceof Element ? event.target : null;
-    return target?.closest("[data-bcol-row]") ?? null;
+    return this.#eventElement(event.target)?.closest("[data-bcol-row]") ?? null;
   }
 
   #onDragOver(app, event) {
@@ -2066,6 +2175,23 @@ function registerHooks() {
   };
   Hooks.on("renderApplicationV2", onApplicationRender);
   Hooks.on("renderApplication", onApplicationRender);
+
+  Hooks.on("openDetachedWindow", (windowId) => {
+    if (windowId !== MANAGER_ID) return;
+    const app = foundry.applications.instances.get(MANAGER_ID);
+    if (!app?.rendered) return;
+    window.setTimeout(() => controller.syncHeight(app), 200);
+    window.setTimeout(() => controller.syncHeight(app), 500);
+    window.setTimeout(() => controller.syncHeight(app), 900);
+  });
+
+  Hooks.on("closeDetachedWindow", (windowId) => {
+    if (windowId !== MANAGER_ID) return;
+    const app = foundry.applications.instances.get(MANAGER_ID);
+    if (!app?.rendered) return;
+    window.setTimeout(() => controller.syncHeight(app), 120);
+    window.setTimeout(() => controller.syncHeight(app), 400);
+  });
 
   Hooks.on("updateSetting", (setting) => {
     if (setting?.key === `${MODULE_ID}.state` || setting?.key === `${BOB_MODULE_ID}.campaign`) {
