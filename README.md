@@ -16,6 +16,22 @@ The stock tab only stores four numbers. This module tracks the individual entrie
 - **8 vile remnants**.
 - **55 entries total**.
 
+## Screenshots
+
+![Collectibles ledger with summary cards, filters, remnant banner, and chapter rows](docs/images/ledger.png)
+
+*The **Ledger** view with sample data: summary cards, category and status filters, remnant tracking, and per-entry state, carrier, and notes.*
+
+![Phantom soulheart board with rank pips and soulheart cells](docs/images/phantoms.png)
+
+*The **Phantoms** view: rank pips, tier cells, carrier assignment, and soulheart use controls.*
+
+![Ending readiness cards and divine boon tracking](docs/images/endings.png)
+
+*The **Endings** view: readiness checks for each route, the boss toggle, and boon tracking.*
+
+Screenshots use illustrative sample data rendered with the module's UI. Journal-extracted rows, locations, plaques, phantom names, and party names were replaced with synthetic samples; the remaining labels are the module's own UI copy. No adventure text or artwork is included in the repository.
+
 ## Features
 
 ### Ledger
