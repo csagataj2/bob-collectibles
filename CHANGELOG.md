@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 - 2026-12-26
+
+- Added a self-contained Playwright screenshot generator (`tools/screenshots/capture_screenshots.py`) that renders README screenshots from the real module template, view builder, CSS, and localization using synthetic sample data.
+- Integrated README screenshot regeneration into the release workflow; changed screenshots are committed back to `main`.
+- Refreshed all README screenshots for this release, including the new reliquary status/capacity banner.
+
 ## 1.1.0 - 2026-12-26
 
 - Added rules-aware Reliquary automation for Vile Remnants:

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=800, initial-scale=1">
+  <title>Bastion of Blasphemies Collectibles — screenshot harness</title>
+  <link rel="stylesheet" href="./vendor/fonts/signika.css">
+  <link rel="stylesheet" href="./vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="../../styles/bob-collectibles.css">
+  <link rel="stylesheet" href="./harness.css">
+</head>
+<body>
+  <div id="campaign-window" class="campaign-window">
+    <header class="cm-titlebar">
+      <div class="cm-title"><i class="fa-solid fa-gem" inert></i><span>Campaign Manager</span></div>
+      <div class="cm-window-controls"><i class="fa-solid fa-ellipsis-vertical" inert></i></div>
+    </header>
+    <nav class="cm-tabs" aria-label="Campaign Manager tabs">
+      <div class="cm-tab"><i class="fa-solid fa-map" inert></i><span>Areas</span></div>
+      <div class="cm-tab"><i class="fa-solid fa-book-open" inert></i><span>Research</span></div>
+      <div class="cm-tab"><i class="fa-solid fa-cloud-sun" inert></i><span>Environment</span></div>
+      <div class="cm-tab active"><i class="fa-solid fa-gem" inert></i><span>Special Items</span></div>
+    </nav>
+    <main id="bastion-campaign-manager">
+      <section class="panel active" data-tab="specialItems"></section>
+    </main>
+  </div>
+  <script src="./vendor/handlebars/handlebars.min.js"></script>
+  <script type="module" src="./harness.js"></script>
+</body>
+</html>

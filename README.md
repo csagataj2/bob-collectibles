@@ -30,7 +30,7 @@ The stock tab only stores four numbers. This module tracks the individual entrie
 
 *The **Endings** view: readiness checks for each route, the boss toggle, and boon tracking.*
 
-Screenshots use illustrative sample data rendered with the module's UI. Journal-extracted rows, locations, plaques, phantom names, and party names were replaced with synthetic samples; the remaining labels are the module's own UI copy. No adventure text or artwork is included in the repository.
+Screenshots use illustrative sample data rendered with the module's UI. Journal-extracted rows, locations, plaques, phantom names, and party names were replaced with synthetic samples; the remaining labels are the module's own UI copy. No adventure text or artwork is included in the repository. They are generated from the module's real template, view builder, CSS, and localization by `tools/screenshots/capture_screenshots.py`; the release workflow regenerates them and commits any changes back to `main`.
 
 ## Features
 
@@ -186,6 +186,18 @@ $env:ELECTRON_RUN_AS_NODE='1'
 ```
 
 The tests use synthetic fixtures only; no Bastion data is bundled.
+
+### README screenshots
+
+The screenshots in `docs/images/` are generated from the module's actual Handlebars template, `buildView()` output, localization, and CSS using synthetic sample data (plus vendored OFL-licensed Signika and Font Awesome Free assets under `tools/screenshots/vendor/`). Regenerate them with Python + Playwright:
+
+```text
+python -m pip install playwright
+python -m playwright install chromium
+python tools/screenshots/capture_screenshots.py --out docs/images
+```
+
+The release workflow runs the generator automatically and commits any changed screenshots to `main` before building the module package.
 
 ## License
 

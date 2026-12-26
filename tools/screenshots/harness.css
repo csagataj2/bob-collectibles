@@ -1,0 +1,153 @@
+:root {
+  --color-bastion-gold: #c9a227;
+  --color-bastion-red: #8e2f2f;
+  --color-bastion-green: #3f6b4f;
+  --color-text-primary: #24201a;
+  --color-text-secondary: #5b5143;
+  --color-text-subtle: #756b5c;
+  --font-bastion-body: "Signika", sans-serif;
+  --font-bastion-sans: "Signika", sans-serif;
+  --font-size-10: 0.625rem;
+  --font-size-11: 0.6875rem;
+  --font-size-12: 0.75rem;
+  --font-size-13: 0.8125rem;
+  --font-size-14: 0.875rem;
+  --font-size-20: 1.25rem;
+}
+
+html,
+body {
+  background: #f7f3e8;
+  color: #24201a;
+  font-family: "Signika", sans-serif;
+  height: 922px;
+  margin: 0;
+  overflow: hidden;
+  padding: 0;
+  width: 800px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.campaign-window {
+  background:
+    radial-gradient(circle at 16% 8%, rgba(255, 255, 255, 0.55), transparent 38%),
+    linear-gradient(180deg, #fbf8f0 0%, #f5efe2 100%);
+  display: flex;
+  flex-direction: column;
+  height: 922px;
+  overflow: hidden;
+  width: 800px;
+}
+
+.cm-titlebar {
+  align-items: center;
+  background: #2a241d;
+  color: #f8f4ea;
+  display: flex;
+  flex: 0 0 38px;
+  font-family: "Signika", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  justify-content: space-between;
+  padding: 0 18px;
+}
+
+.cm-title {
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+  letter-spacing: 0.01em;
+}
+
+.cm-title i {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.cm-window-controls {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.cm-tabs {
+  background:
+    radial-gradient(circle at 22% 28%, rgba(255, 255, 255, 0.08), transparent 35%),
+    radial-gradient(circle at 78% 70%, rgba(0, 0, 0, 0.13), transparent 42%),
+    linear-gradient(180deg, #2f5e56 0%, #244b45 58%, #1e413c 100%);
+  border-bottom: 2px solid #16332f;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex: 0 0 64px;
+}
+
+.cm-tab {
+  align-items: center;
+  color: #eef4eb;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  font-family: "Signika", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 3px;
+  justify-content: center;
+  letter-spacing: 0.015em;
+  opacity: 0.86;
+  position: relative;
+}
+
+.cm-tab i {
+  font-size: 15px;
+}
+
+.cm-tab.active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  color: #ffffff;
+  opacity: 1;
+}
+
+.cm-tab.active::after {
+  background: #c9a227;
+  bottom: 0;
+  content: "";
+  height: 2px;
+  left: 18%;
+  position: absolute;
+  right: 18%;
+}
+
+#bastion-campaign-manager {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding: 18px 40px 18px;
+}
+
+#bastion-campaign-manager .panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#bastion-campaign-manager .panel.active[data-tab="specialItems"]:has(> .bob-collectibles) {
+  display: flex;
+  flex-direction: column;
+}
+
+#bastion-campaign-manager .bob-collectibles {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+}
+
+.bob-collectibles .bcol-body {
+  scrollbar-width: none;
+}
+
+.bob-collectibles .bcol-body::-webkit-scrollbar {
+  display: none;
+}
