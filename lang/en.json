@@ -359,6 +359,7 @@
     },
     "Notifications": {
       "EffectsFailed": "Could not update party effects; check the console for details.",
+      "PhantomSyncFailed": "Could not update phantom actor support ranks; check the console for details.",
       "ActionFailed": "The collectibles action could not be completed. Check the console for details.",
       "DropFailed": "Could not process that drop.",
       "DropActorOnly": "Drop a player character from the party.",

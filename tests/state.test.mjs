@@ -9,7 +9,8 @@ import {
   isRankUpRow,
   normalizeState
 } from "../scripts/state.mjs";
-import {PHANTOM_KEYS, RANK_TIERS, TIERS} from "../scripts/constants.mjs";
+import {PHANTOM_ACTOR_IDS, PHANTOM_KEYS, RANK_TIERS, TIERS} from "../scripts/constants.mjs";
+import {updateSupportRankRules} from "../scripts/effects.mjs";
 
 function makeRow(category, id, extra = {}) {
   return {
@@ -320,6 +321,30 @@ test("small helpers report rank-up rows and next tiers", () => {
   assert.equal(getReliquaryCapacity(3), 8);
   assert.equal(getReliquaryCapacity(99), 8);
   assert.equal(getReliquaryCapacity(-1), 1);
+});
+
+test("support-rank rule sync maps tracker ranks to phantom actor toggles", () => {
+  assert.deepEqual(Object.keys(PHANTOM_ACTOR_IDS), [...PHANTOM_KEYS]);
+  const base = [
+    {key: "ActorTraits", remove: ["incorporeal"]},
+    {key: "RollOption", option: "support-rank", value: false, selection: "1", toggleable: true, label: "Support Rank"}
+  ];
+  let update = updateSupportRankRules(base, 0);
+  assert.equal(update.changed, false);
+  for (const rank of [1, 2, 3]) {
+    update = updateSupportRankRules(base, rank);
+    assert.equal(update.changed, true);
+    assert.equal(update.rules[0], base[0]);
+    assert.equal(update.rules[1].value, true);
+    assert.equal(update.rules[1].selection, String(rank));
+    assert.equal(update.rules[1].toggleable, true);
+    const repeat = updateSupportRankRules(update.rules, rank);
+    assert.equal(repeat.changed, false);
+  }
+  const disabled = updateSupportRankRules(update.rules, 0);
+  assert.equal(disabled.changed, true);
+  assert.equal(disabled.rules[1].value, false);
+  assert.equal(disabled.rules[1].selection, "1");
 });
 
 test("reliquary capacity follows Shirail's rank", () => {

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 - 2026-12-26
+
+- Synced phantom ranks to the official Bastion phantom NPC actors' **Physical Manifestation → Support Rank** toggle:
+  - Rank 0 disables the toggleable `support-rank` roll option; ranks 1–3 enable it with the matching selection.
+  - Linked phantom tokens update their derived physical manifestation stats automatically (traits, immunities, speeds, AC, Athletics, Strength, and +20 max HP).
+  - Runs on soulheart use, Undo, JSON import, legacy import, tracker reset, and world load.
+- Added unit coverage for the support-rank rule update helper.
+
 ## 1.1.1 - 2026-12-26
 
 - Added a self-contained Playwright screenshot generator (`tools/screenshots/capture_screenshots.py`) that renders README screenshots from the real module template, view builder, CSS, and localization using synthetic sample data.

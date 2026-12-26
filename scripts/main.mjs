@@ -6,6 +6,7 @@ import {
   MANAGED_EFFECTS,
   MANAGER_ID,
   MODULE_ID,
+  PHANTOM_ACTOR_IDS,
   PHANTOM_KEYS,
   RELIQUARY_ACTOR_ID,
   RELIQUARY_ACTOR_NAME,
@@ -42,7 +43,8 @@ import {
   revertMovedItem,
   suppressNextItemCreate,
   syncPartyEffects,
-  tagCollectibleItem
+  tagCollectibleItem,
+  updateSupportRankRules
 } from "./effects.mjs";
 import {buildView} from "./view.mjs";
 
@@ -271,13 +273,21 @@ class CollectiblesController {
     return this.getCatalog().phantoms?.find((phantom) => phantom.key === key)?.name ?? key;
   }
 
-  async #afterPersist(state, {syncEffects = true, mirror = true} = {}) {
+  async #afterPersist(state, {syncEffects = true, mirror = true, syncPhantoms = true} = {}) {
     const catalog = this.getCatalog();
     if (mirror) {
       try {
         await this.#mirrorOfficial(state, catalog);
       } catch (error) {
         console.warn(`${MODULE_ID} | Could not mirror progress to the stock Special Items counters`, error);
+      }
+    }
+    if (syncPhantoms) {
+      try {
+        await this.syncPhantomActors(state, catalog);
+      } catch (error) {
+        console.error(`${MODULE_ID} | Could not sync phantom actor support ranks`, error);
+        ui.notifications.warn(t("Notifications.PhantomSyncFailed"));
       }
     }
     if (syncEffects && settingEnabled(SETTING_KEYS.applyEffects)) {
@@ -289,6 +299,29 @@ class CollectiblesController {
         ui.notifications.warn(t("Notifications.EffectsFailed"));
       }
     }
+  }
+
+  async syncPhantomActors(state = this.getState(), catalog = this.getCatalog()) {
+    if (!game.actors) return [];
+    const derived = deriveState(catalog, state);
+    const results = [];
+    for (const key of PHANTOM_KEYS) {
+      const actorId = PHANTOM_ACTOR_IDS[key];
+      const actor = actorId ? game.actors.get?.(actorId) : null;
+      if (!actor) continue;
+      const rank = derived.phantoms?.[key]?.rank ?? 0;
+      for (const item of actor.items?.contents ?? []) {
+        const rules = item.system?.rules;
+        if (!Array.isArray(rules) || !rules.some((rule) => rule?.key === "RollOption" && rule.option === "support-rank")) {
+          continue;
+        }
+        const {changed, rules: nextRules} = updateSupportRankRules(rules, rank);
+        if (!changed) continue;
+        await item.update({"system.rules": nextRules});
+        results.push({key, actorId, itemId: item.id, rank});
+      }
+    }
+    return results;
   }
 
   async #mirrorOfficial(state, catalog) {

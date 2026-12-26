@@ -35,6 +35,14 @@ export const CATEGORY_ICONS = Object.freeze({
 });
 
 export const PHANTOM_KEYS = Object.freeze(["mordimus", "dast", "greely", "vermidian", "greenbough", "animender"]);
+export const PHANTOM_ACTOR_IDS = Object.freeze({
+  mordimus: "ZixxJrXEmD4voY9g",
+  dast: "amsxeDlpOVfUTxbx",
+  greely: "fzR7RcghT8KUk4nd",
+  vermidian: "jjJtjn6IC9SC7zl3",
+  greenbough: "l4VX4Iwxdyyo4mAI",
+  animender: "y4pwwFi0rSVwHOz6"
+});
 export const RANK_TIERS = Object.freeze(["standard", "greater", "major"]);
 
 export const TIERS = Object.freeze({

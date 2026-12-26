@@ -62,6 +62,28 @@ export function hasModuleFlag(item) {
   return Boolean(item?.flags?.[FLAG_SCOPE]?.managedEffect || item?.flags?.[FLAG_SCOPE]?.collectibleId);
 }
 
+/**
+ * Update the official phantom actor's Physical Manifestation support-rank rule.
+ * Rank 0 disables the toggleable roll option; ranks 1-3 enable it with the matching selection.
+ */
+export function updateSupportRankRules(rules, rank) {
+  const normalized = Number.isFinite(Number(rank))
+    ? Math.max(0, Math.min(3, Math.trunc(Number(rank))))
+    : 0;
+  const enabled = normalized > 0;
+  const selection = enabled ? String(normalized) : "1";
+  let changed = false;
+  const nextRules = (Array.isArray(rules) ? rules : []).map((rule) => {
+    if (!rule || typeof rule !== "object" || rule.key !== "RollOption" || rule.option !== "support-rank") {
+      return rule;
+    }
+    if (Boolean(rule.value) === enabled && String(rule.selection ?? "") === selection) return rule;
+    changed = true;
+    return {...rule, value: enabled, selection};
+  });
+  return {changed, rules: nextRules};
+}
+
 /** Party characters used for automatic effects and XP. */
 export function getPartyActors() {
   const party = globalThis.game?.actors?.party;
