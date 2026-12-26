@@ -45,6 +45,10 @@ export const TIERS = Object.freeze({
   angelic: Object.freeze({id: "angelic", rank: null, hp: 0, level: 21, labelKey: "Tiers.Angelic"})
 });
 
+export const RELIQUARY_CAPACITY = Object.freeze([1, 2, 5, 8]);
+export const RELIQUARY_ACTOR_ID = "JIDpUhUHdkYe9Clo";
+export const RELIQUARY_ACTOR_NAME = "Reliquary";
+
 export const ITEM_STATUSES = Object.freeze({
   soulheart: ["unknown", "found", "used"],
   artwork: ["unknown", "found", "returned"],

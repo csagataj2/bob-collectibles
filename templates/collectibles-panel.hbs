@@ -133,6 +133,11 @@
                         <span class="bcol-status-pill {{#if remnantBanner.combined}}status-combined{{else}}status-found{{/if}}">{{remnantBanner.statusLabel}}</span>
                     </div>
                     <div class="bcol-remnant-counts">{{remnantBanner.countsLabel}}</div>
+                    <div class="bcol-reliquary-summary">
+                        <span class="bcol-status-pill {{#if remnantBanner.reliquary.available}}status-returned{{else}}status-unknown{{/if}}">{{remnantBanner.reliquary.stateLabel}}</span>
+                        <span class="bcol-reliquary-count">{{remnantBanner.reliquary.countLabel}}</span>
+                    </div>
+                    {{#if remnantBanner.reliquary.hint}}<div class="bcol-hint-block"><i class="fa-solid fa-circle-info" inert></i> {{remnantBanner.reliquary.hint}}</div>{{/if}}
                     {{#if remnantBanner.carriedWarning}}
                     <div class="bcol-warning"><i class="fa-solid fa-triangle-exclamation" inert></i> {{remnantBanner.carriedWarning}}</div>
                     {{/if}}

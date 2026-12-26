@@ -7,6 +7,8 @@ import {
   MANAGER_ID,
   MODULE_ID,
   PHANTOM_KEYS,
+  RELIQUARY_ACTOR_ID,
+  RELIQUARY_ACTOR_NAME,
   SETTING_KEYS,
   TEMPLATE_PATHS
 } from "./constants.mjs";
@@ -25,16 +27,19 @@ import {
   clearSuppressedItemCreate,
   clearSuppressedItemDelete,
   escapeHtml,
+  findFlaggedItem,
   getCollectibleId,
   getManagedEffectKind,
   getPartyActors,
   isSuppressedItemCreate,
   isSuppressedItemDelete,
+  moveItemToActor,
   postChatCard,
   removeAllManagedEffects,
   removeFlaggedItem,
   removeManagedEffect,
   restoreRemovedItem,
+  revertMovedItem,
   suppressNextItemCreate,
   syncPartyEffects,
   tagCollectibleItem
@@ -43,6 +48,7 @@ import {buildView} from "./view.mjs";
 
 const clone = (value) => foundry.utils.deepClone(value);
 const now = () => Date.now();
+const RELIQUARY_TRANSFER_WINDOW = 2000;
 const t = (key, data) => data
   ? game.i18n.format(`BOB_COLLECTIBLES.${key}`, data)
   : game.i18n.localize(`BOB_COLLECTIBLES.${key}`);
@@ -122,6 +128,7 @@ class CollectiblesController {
   };
   recentCreates = [];
   pendingPickups = [];
+  pendingReliquaryRemovals = [];
 
   constructor() {
     this.scheduleRefresh = this.scheduleRefresh.bind(this);
@@ -240,6 +247,7 @@ class CollectiblesController {
       by: game.user.id,
       state: snapshot,
       removedItems: [],
+      movedItems: [],
       xp: []
     };
   }
@@ -308,10 +316,37 @@ class CollectiblesController {
     this.scheduleRefresh(0);
   }
 
+  findReliquaryActor() {
+    const byId = game.actors?.get?.(RELIQUARY_ACTOR_ID);
+    if (byId?.type === "loot") return byId;
+    const actors = game.actors?.contents ?? [];
+    return actors.find((actor) => actor?.type === "loot" && actor.name === RELIQUARY_ACTOR_NAME)
+      ?? actors.find((actor) => actor?.type === "loot" && /reliquary/i.test(actor.name ?? ""))
+      ?? null;
+  }
+
+  #reliquaryState(state, catalog = this.getCatalog()) {
+    const derived = deriveState(catalog, state);
+    const animender = this.#campaign()?.areas?.shore?.phantoms?.animender;
+    const available = Boolean(animender?.rescued && animender?.home?.cleared);
+    const capacity = derived.remnant.capacity;
+    const stored = derived.remnant.stored;
+    return {
+      derived,
+      available,
+      capacity,
+      stored,
+      full: stored >= capacity,
+      overCapacity: stored > capacity,
+      actor: this.findReliquaryActor()
+    };
+  }
+
   async #reconcileFlaggedItems() {
     const catalog = this.getCatalog();
     const state = this.getState(catalog);
     const party = getPartyPlain();
+    const reliquaryId = this.findReliquaryActor()?.id ?? null;
     let changed = false;
     for (const actor of game.actors?.contents ?? []) {
       for (const item of actor.items?.contents ?? []) {
@@ -320,6 +355,16 @@ class CollectiblesController {
         const row = catalog.byId?.[rowId];
         const entry = state.items?.[rowId];
         if (!row || !entry) continue;
+        if (row.category === "remnant" && reliquaryId && actor.id === reliquaryId) {
+          if (entry.status === "unknown" || entry.status === "found") {
+            entry.status = "stored";
+            entry.carrierId = null;
+            this.#touch(entry);
+            this.#pushHistory(state, "remnant-store", t("History.StoredRemnant", {item: rowLabel(row)}));
+            changed = true;
+          }
+          continue;
+        }
         const carrierId = actor.type === "character" ? (party.some((member) => member.id === actor.id) ? actor.id : null) : null;
         if (entry.status === "unknown") {
           entry.status = "found";
@@ -850,7 +895,7 @@ class CollectiblesController {
         await this.storeRemnant(itemId);
         break;
       case "take-remnant":
-        await this.takeRemnant(itemId);
+        await this.promptTakeRemnant(itemId);
         break;
       case "hide-remnant":
         await this.promptHideRemnant(itemId);
@@ -1461,33 +1506,232 @@ class CollectiblesController {
   /*  Vile remnant actions                        */
   /* -------------------------------------------- */
 
+  #itemSyncQueue = Promise.resolve();
+
+  #enqueueItemSync(task) {
+    const run = this.#itemSyncQueue.then(task, task);
+    this.#itemSyncQueue = run.catch(() => {});
+    return run;
+  }
+
+  async #createRemnantItem(row) {
+    const reliquary = this.findReliquaryActor();
+    if (!reliquary) return null;
+    let data = null;
+    const sourceActor = row.sourceActorId ? game.actors?.get(row.sourceActorId) : null;
+    if (sourceActor) {
+      const sourceItem = (row.sourceItemId ? sourceActor.items?.get?.(row.sourceItemId) : null)
+        ?? findCollectibleOnActor(sourceActor, "remnant")
+        ?? sourceActor.items?.find?.((item) => /^vile remnant\b/i.test(item.name ?? ""));
+      if (sourceItem) data = sourceItem.toObject();
+    }
+    if (!data) {
+      for (const actor of game.actors?.contents ?? []) {
+        const item = actor.items?.find?.((candidate) => /^vile remnant\b/i.test(candidate.name ?? "") && !getManagedEffectKind(candidate));
+        if (item) {
+          data = item.toObject();
+          break;
+        }
+      }
+    }
+    if (!data) return null;
+    data._id = foundry.utils.randomID();
+    data.flags ??= {};
+    data.flags[FLAG_SCOPE] = {...(data.flags[FLAG_SCOPE] ?? {}), collectibleId: row.id};
+    delete data._stats;
+    return restoreRemovedItem({actorId: reliquary.id, itemId: data._id, itemData: data});
+  }
+
   async storeRemnant(itemId) {
     const catalog = this.getCatalog();
     const row = catalog.byId?.[itemId];
+    if (!row || row.category !== "remnant") return;
     const state = this.getState(catalog);
     const entry = state.items?.[itemId];
-    if (!row || row.category !== "remnant" || entry?.status !== "found") return;
+    if (!entry || entry.status !== "found") return;
+    const reliquary = this.#reliquaryState(state, catalog);
+    if (!reliquary.available) {
+      ui.notifications.warn(t("Notifications.ReliquaryUnavailable"));
+      return;
+    }
+    if (reliquary.full) {
+      ui.notifications.warn(t("Notifications.ReliquaryFull", {stored: reliquary.stored, capacity: reliquary.capacity}));
+      return;
+    }
     this.#beginAction(state, t("History.StoreRemnant", {item: row.itemName}));
+    const previousState = clone(state.undo.state);
+    const previousCarrierId = entry.carrierId;
     entry.status = "stored";
     entry.carrierId = null;
     this.#touch(entry);
     this.#pushHistory(state, "remnant-store", t("History.StoredRemnant", {item: rowLabel(row)}));
+    await this.writeState(state);
+    try {
+      const reliquaryActor = reliquary.actor;
+      if (reliquaryActor) {
+        let located = findFlaggedItem(itemId, previousCarrierId);
+        if (!located && previousCarrierId) {
+          const carrier = game.actors?.get(previousCarrierId);
+          const candidate = carrier ? findCollectibleOnActor(carrier, "remnant") : null;
+          if (candidate && !getCollectibleId(candidate)) {
+            await tagCollectibleItem(candidate, itemId);
+            located = {actor: carrier, item: candidate};
+          }
+        }
+        if (!located && reliquaryActor.items?.find?.((item) => getCollectibleId(item) === itemId)) {
+          located = {actor: reliquaryActor, item: reliquaryActor.items.find((item) => getCollectibleId(item) === itemId)};
+        }
+        let moved = false;
+        if (located?.actor?.id === reliquaryActor.id) {
+          moved = true;
+        } else if (located?.item) {
+          const moveRecord = await moveItemToActor(located.item, reliquaryActor);
+          if (moveRecord) {
+            state.undo.movedItems.push(moveRecord);
+            moved = true;
+          }
+        } else {
+          const created = await this.#createRemnantItem(row);
+          if (created) {
+            state.undo.movedItems.push({
+              fromActorId: null,
+              toActorId: reliquaryActor.id,
+              itemId: created.id,
+              itemData: created.toObject()
+            });
+            moved = true;
+          }
+        }
+        if (!moved) ui.notifications.warn(t("Notifications.ReliquaryItemMissing", {item: row.itemName}));
+      } else {
+        ui.notifications.warn(t("Notifications.ReliquaryActorMissing"));
+      }
+    } catch (error) {
+      await this.writeState(previousState);
+      throw error;
+    }
     await this.#commit(state, {syncEffects: false});
   }
 
-  async takeRemnant(itemId) {
+  async promptTakeRemnant(itemId) {
     const catalog = this.getCatalog();
     const row = catalog.byId?.[itemId];
+    if (!row || row.category !== "remnant") return;
     const state = this.getState(catalog);
     const entry = state.items?.[itemId];
-    if (!row || row.category !== "remnant" || entry?.status !== "stored") return;
-    if (state.remnants.combined) return;
+    if (!entry || entry.status !== "stored" || state.remnants.combined) return;
+    const party = getPartyPlain();
+    if (!party.length) {
+      ui.notifications.warn(t("Notifications.NoParty"));
+      return;
+    }
+    const content = `
+      <p class="bcol-dialog-summary">${escapeHtml(t("Dialogs.TakeRemnant.Intro", {item: rowLabel(row)}))}</p>
+      <div class="form-group">
+        <label for="bcol-remnant-carrier">${escapeHtml(t("Dialogs.TakeRemnant.Carrier"))}</label>
+        <select id="bcol-remnant-carrier" name="carrierId">${actorSelectOptions(party, entry.carrierId)}</select>
+      </div>`;
+    const result = await this.#formDialog({
+      title: t("Dialogs.TakeRemnant.Title"),
+      content,
+      confirmLabel: t("Actions.TakeRemnant")
+    });
+    if (result?.carrierId) await this.takeRemnant(itemId, result.carrierId);
+  }
+
+  async takeRemnant(itemId, targetActorId = null) {
+    const catalog = this.getCatalog();
+    const row = catalog.byId?.[itemId];
+    if (!row || row.category !== "remnant") return;
+    const state = this.getState(catalog);
+    const entry = state.items?.[itemId];
+    if (!entry || entry.status !== "stored" || state.remnants.combined) return;
+    const partyActors = getPartyActors();
+    const target = targetActorId
+      ? partyActors.find((actor) => actor.id === targetActorId) ?? null
+      : null;
+    if (targetActorId && !target) {
+      ui.notifications.warn(t("Notifications.DropActorOnly"));
+      return;
+    }
+    const reliquaryActor = this.findReliquaryActor();
     this.#beginAction(state, t("History.TakeRemnant", {item: row.itemName}));
+    const previousState = clone(state.undo.state);
     entry.status = "found";
-    entry.carrierId = null;
+    entry.carrierId = target?.id ?? null;
     this.#touch(entry);
     this.#pushHistory(state, "remnant-take", t("History.TookRemnant", {item: rowLabel(row)}));
+    await this.writeState(state);
+    try {
+      let moved = false;
+      if (target) {
+        const located = findFlaggedItem(itemId, reliquaryActor?.id ?? target.id);
+        if (located?.item) {
+          if (located.actor.id === target.id) {
+            moved = true;
+          } else {
+            const moveRecord = await moveItemToActor(located.item, target);
+            if (moveRecord) {
+              state.undo.movedItems.push(moveRecord);
+              moved = true;
+            }
+          }
+        }
+        if (!moved) ui.notifications.warn(t("Notifications.ReliquaryTakeItemMissing", {item: row.itemName}));
+      }
+    } catch (error) {
+      await this.writeState(previousState);
+      throw error;
+    }
     await this.#commit(state, {syncEffects: false});
+  }
+
+  async #applyManualReliquaryStore(rowId) {
+    const catalog = this.getCatalog();
+    const row = catalog.byId?.[rowId];
+    if (!row || row.category !== "remnant") return;
+    const state = this.getState(catalog);
+    const entry = state.items?.[rowId];
+    if (!entry || !["unknown", "found"].includes(entry.status)) return;
+    entry.status = "stored";
+    entry.carrierId = null;
+    this.#touch(entry);
+    this.#pushHistory(state, "remnant-store", t("History.StoredRemnant", {item: rowLabel(row)}));
+    state.undo = null;
+    await this.#commit(state, {syncEffects: false});
+  }
+
+  async #applyManualReliquaryTake(rowId, item = null) {
+    const catalog = this.getCatalog();
+    const row = catalog.byId?.[rowId];
+    if (!row || row.category !== "remnant") return;
+    const state = this.getState(catalog);
+    const entry = state.items?.[rowId];
+    if (!entry || entry.status !== "stored") return;
+    const actor = item?.parent?.documentName === "Actor" ? item.parent : null;
+    const partyIds = new Set(getPartyActors().map((actorEntry) => actorEntry.id));
+    const carrierId = actor?.type === "character" && partyIds.has(actor.id) ? actor.id : null;
+    entry.status = "found";
+    entry.carrierId = carrierId;
+    this.#touch(entry);
+    this.#pushHistory(state, "remnant-take", actor
+      ? t("History.TookRemnantManual", {item: rowLabel(row), actor: actor.name})
+      : t("History.TookRemnant", {item: rowLabel(row)}));
+    state.undo = null;
+    await this.#commit(state, {syncEffects: false});
+  }
+
+  #consumePendingReliquaryRemoval(rowId) {
+    const before = this.pendingReliquaryRemovals.length;
+    this.pendingReliquaryRemovals = this.pendingReliquaryRemovals.filter((pending) => pending.rowId !== rowId);
+    return this.pendingReliquaryRemovals.length !== before;
+  }
+
+  async #flushPendingReliquaryRemoval(pending) {
+    const index = this.pendingReliquaryRemovals.indexOf(pending);
+    if (index < 0) return;
+    this.pendingReliquaryRemovals.splice(index, 1);
+    await this.#applyManualReliquaryTake(pending.rowId, null);
   }
 
   async promptHideRemnant(itemId) {
@@ -1943,6 +2187,14 @@ class CollectiblesController {
     const restored = normalizeState(catalog, undo.state);
     restored.undo = null;
     restored.migrated = true;
+    await this.writeState(restored);
+    for (const record of [...(undo.movedItems ?? [])].reverse()) {
+      try {
+        await revertMovedItem(record);
+      } catch (error) {
+        console.warn(`${MODULE_ID} | Could not revert moved item during undo`, error);
+      }
+    }
     for (const record of [...(undo.removedItems ?? [])].reverse()) {
       try {
         await restoreRemovedItem(record);
@@ -1964,12 +2216,13 @@ class CollectiblesController {
       {at: now(), by: game.user.name, kind: "undo", text: t("History.Undone", {label: undo.label ?? ""})}
     ].slice(-30);
     // Pickup undo returns a row to "unknown"; remove its tag from the item so a
-    // future reload does not immediately mark it found again.
+    // future reload does not immediately mark it found again. Stored remains tagged.
     for (const actor of game.actors?.contents ?? []) {
       for (const item of actor.items?.contents ?? []) {
         const rowId = getCollectibleId(item);
         if (!rowId) continue;
-        if (restored.items?.[rowId]?.status === "found") continue;
+        const restoredStatus = restored.items?.[rowId]?.status;
+        if (restoredStatus === "found" || restoredStatus === "stored") continue;
         try {
           await item.unsetFlag(MODULE_ID, "collectibleId");
         } catch (error) {
@@ -1988,7 +2241,11 @@ class CollectiblesController {
   /*  Item tracking hooks                         */
   /* -------------------------------------------- */
 
-  async onItemDeleted(item, userId) {
+  onItemDeleted(item, userId) {
+    return this.#enqueueItemSync(() => this.#handleItemDeleted(item, userId));
+  }
+
+  async #handleItemDeleted(item, userId) {
     if (!game.user.isActiveGM || !item?.parent) return;
     if (item.parent.documentName !== "Actor") return;
     if (isSuppressedItemDelete(item)) {
@@ -2001,6 +2258,20 @@ class CollectiblesController {
     if (flaggedId) {
       const state = this.getState(catalog);
       const entry = state.items?.[flaggedId];
+      const reliquaryId = this.findReliquaryActor()?.id ?? null;
+      if (reliquaryId && item.parent.id === reliquaryId) {
+        if (entry?.status === "stored") {
+          const pending = {rowId: flaggedId, itemId: item.id, itemName: item.name, at: now()};
+          this.pendingReliquaryRemovals.push(pending);
+          this.pendingReliquaryRemovals = this.pendingReliquaryRemovals.slice(-20);
+          window.setTimeout(() => {
+            void this.#enqueueItemSync(() => this.#flushPendingReliquaryRemoval(pending)).catch((error) => {
+              console.error(`${MODULE_ID} | Could not finish reliquary removal sync`, error);
+            });
+          }, RELIQUARY_TRANSFER_WINDOW);
+        }
+        return;
+      }
       if (entry?.status === "found" && entry.carrierId === item.parent.id) {
         entry.carrierId = null;
         this.#touch(entry);
@@ -2028,7 +2299,11 @@ class CollectiblesController {
     await this.resolvePendingPickups();
   }
 
-  async onItemCreated(item, userId) {
+  onItemCreated(item, userId) {
+    return this.#enqueueItemSync(() => this.#handleItemCreated(item, userId));
+  }
+
+  async #handleItemCreated(item, userId) {
     if (!game.user.isActiveGM || !item?.parent) return;
     if (item.parent.documentName !== "Actor") return;
     if (getManagedEffectKind(item)) return;
@@ -2039,8 +2314,18 @@ class CollectiblesController {
     const catalog = this.getCatalog();
     const flaggedId = getCollectibleId(item);
     if (flaggedId) {
+      const reliquaryId = this.findReliquaryActor()?.id ?? null;
+      if (reliquaryId && item.parent.id === reliquaryId) {
+        await this.#applyManualReliquaryStore(flaggedId);
+        return;
+      }
       const state = this.getState(catalog);
       const entry = state.items?.[flaggedId];
+      if (entry?.status === "stored") {
+        this.#consumePendingReliquaryRemoval(flaggedId);
+        await this.#applyManualReliquaryTake(flaggedId, item);
+        return;
+      }
       if (entry?.status === "found") {
         const partyIds = new Set(getPartyActors().map((actor) => actor.id));
         const carrierId = item.parent.type === "character" && partyIds.has(item.parent.id) ? item.parent.id : null;

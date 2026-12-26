@@ -268,28 +268,81 @@ export async function awardPartyXP(amount) {
   return results;
 }
 
-/** Find and delete a flagged collectible item for a row, returning undo data. */
-export async function removeFlaggedItem(carrierId, rowId) {
+/** Locate a flagged collectible item by row id, preferring an actor when given. */
+export function findFlaggedItem(rowId, preferredActorId = null) {
+  if (!rowId) return null;
   const candidates = [];
-  const carrier = carrierId ? game.actors?.get(carrierId) : null;
-  if (carrier) candidates.push(carrier);
+  const preferred = preferredActorId ? game.actors?.get?.(preferredActorId) : null;
+  if (preferred) candidates.push(preferred);
   for (const actor of game.actors?.contents ?? []) {
     if (!candidates.includes(actor)) candidates.push(actor);
   }
   for (const actor of candidates) {
     const item = actor.items?.find?.((candidate) => getCollectibleId(candidate) === rowId);
-    if (!item) continue;
-    const record = {actorId: actor.id, actorName: actor.name, itemData: item.toObject()};
-    suppressNextItemDelete(item);
-    try {
-      await actor.deleteEmbeddedDocuments("Item", [item.id]);
-    } catch (error) {
-      clearSuppressedItemDelete(item);
-      throw error;
-    }
-    return record;
+    if (item) return {actor, item};
   }
   return null;
+}
+
+/** Delete a specific embedded item with hook suppression, returning undo data. */
+export async function removeItemFromActor(actorId, itemId) {
+  const actor = game.actors?.get?.(actorId);
+  if (!actor || !itemId) return null;
+  const item = actor.items?.get?.(itemId) ?? actor.items?.find?.((candidate) => candidate.id === itemId);
+  if (!item) return null;
+  const record = {actorId: actor.id, actorName: actor.name, itemId: item.id, itemData: item.toObject()};
+  suppressNextItemDelete(item);
+  try {
+    await actor.deleteEmbeddedDocuments("Item", [item.id]);
+  } catch (error) {
+    clearSuppressedItemDelete(item);
+    throw error;
+  }
+  return record;
+}
+
+/** Move one embedded item to another actor, preserving its data and id. */
+export async function moveItemToActor(item, targetActor) {
+  if (!item?.parent || !targetActor) return null;
+  const sourceActor = item.parent;
+  if (sourceActor.id === targetActor.id) return null;
+  const itemData = item.toObject();
+  const itemId = item.id ?? itemData._id;
+  const removed = await removeItemFromActor(sourceActor.id, itemId);
+  if (!removed) return null;
+  try {
+    const created = await restoreRemovedItem({actorId: targetActor.id, itemId, itemData: removed.itemData});
+    if (!created) throw new Error(`Could not create ${itemData.name} on ${targetActor.name}`);
+  } catch (error) {
+    try {
+      await restoreRemovedItem({actorId: sourceActor.id, itemId, itemData: removed.itemData});
+    } catch (rollbackError) {
+      console.error(`${MODULE_ID} | Could not roll back item move`, rollbackError);
+    }
+    throw error;
+  }
+  return {fromActorId: sourceActor.id, toActorId: targetActor.id, itemId, itemData: removed.itemData};
+}
+
+/** Revert a move recorded by moveItemToActor, or remove a module-created item. */
+export async function revertMovedItem(record) {
+  if (!record?.toActorId || !record?.itemData) return false;
+  const itemData = JSON.parse(JSON.stringify(record.itemData));
+  const itemId = record.itemId ?? itemData._id;
+  const toActor = game.actors?.get?.(record.toActorId);
+  if (toActor && itemId) await removeItemFromActor(toActor.id, itemId);
+  if (!record.fromActorId) return true;
+  const fromActor = game.actors?.get?.(record.fromActorId);
+  if (fromActor && itemId && fromActor.items?.get?.(itemId)) return true;
+  const restored = await restoreRemovedItem({actorId: record.fromActorId, itemId, itemData});
+  return Boolean(restored);
+}
+
+/** Find and delete a flagged collectible item for a row, returning undo data. */
+export async function removeFlaggedItem(carrierId, rowId) {
+  const located = findFlaggedItem(rowId, carrierId);
+  if (!located) return null;
+  return removeItemFromActor(located.actor.id, located.item.id);
 }
 
 /** Re-create a previously removed collectible item on its actor. */

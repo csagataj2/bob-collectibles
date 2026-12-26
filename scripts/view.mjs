@@ -65,6 +65,20 @@ export function buildView({
     return `<a class="content-link bcol-journal-link" data-link data-uuid="${escapeHtml(link.uuid)}" data-id="${escapeHtml(link.id)}" data-type="JournalEntryPage"><i class="fa-solid fa-file-lines" inert></i>${escapeHtml(link.label)}</a>`;
   };
 
+  const reliquaryCampaign = campaign?.areas?.shore?.phantoms?.animender;
+  const reliquaryAvailable = Boolean(reliquaryCampaign?.rescued && reliquaryCampaign?.home?.cleared);
+  const reliquaryStored = derived.remnant.stored;
+  const reliquaryCapacity = derived.remnant.capacity ?? 1;
+  const reliquaryFull = reliquaryStored >= reliquaryCapacity;
+  const reliquaryOverCapacity = reliquaryStored > reliquaryCapacity;
+  const reliquaryHint = !reliquaryAvailable
+    ? loc("RemnantBanner.ReliquaryUnavailable")
+    : reliquaryOverCapacity
+      ? fmt("RemnantBanner.ReliquaryOverCapacityHint", {stored: reliquaryStored, capacity: reliquaryCapacity})
+      : reliquaryFull
+        ? fmt("RemnantBanner.ReliquaryFull", {stored: reliquaryStored, capacity: reliquaryCapacity})
+        : "";
+
   const categoryCounts = Object.fromEntries(CATEGORIES.map((category) => [
     category,
     (catalog.items ?? []).filter((row) => row.category === category).length
@@ -278,10 +292,15 @@ export function buildView({
       }
     } else if (row.category === "remnant") {
       view.canMarkFound = status === "unknown";
-      view.canStore = status === "found";
+      view.canStore = status === "found" && reliquaryAvailable && !reliquaryFull;
       view.canTake = status === "stored";
       view.canHide = status === "found";
       view.canRecover = status === "hidden";
+      if (status === "found" && !view.canStore) {
+        view.useBlockedHint = !reliquaryAvailable
+          ? loc("Rows.ReliquaryUnavailable")
+          : fmt("Rows.ReliquaryFull", {stored: reliquaryStored, capacity: reliquaryCapacity});
+      }
     }
     return view;
   }
@@ -386,6 +405,22 @@ export function buildView({
     canCombine: derived.remnant.canCombine,
     canSacrifice: derived.remnant.canSacrifice,
     bossDefeated: derived.remnant.bossDefeated,
+    reliquary: {
+      available: reliquaryAvailable,
+      stored: reliquaryStored,
+      capacity: reliquaryCapacity,
+      full: reliquaryFull,
+      overCapacity: reliquaryOverCapacity,
+      countLabel: fmt("RemnantBanner.ReliquaryCount", {stored: reliquaryStored, capacity: reliquaryCapacity}),
+      stateLabel: !reliquaryAvailable
+        ? loc("RemnantBanner.ReliquaryStateUnavailable")
+        : reliquaryOverCapacity
+          ? loc("RemnantBanner.ReliquaryStateOverCapacity")
+          : reliquaryFull
+            ? loc("RemnantBanner.ReliquaryStateFull")
+            : loc("RemnantBanner.ReliquaryStateReady"),
+      hint: reliquaryHint
+    },
     whisperCarrierId: derived.remnant.whisperCarrierId,
     whisperCarrierName: actorName(derived.remnant.whisperCarrierId),
     whisperCarrierOptions: [

@@ -4,6 +4,7 @@ import {
   createEmptyState,
   deriveState,
   getNextTier,
+  getReliquaryCapacity,
   getSoulheartUse,
   isRankUpRow,
   normalizeState
@@ -313,4 +314,22 @@ test("small helpers report rank-up rows and next tiers", () => {
   assert.equal(isRankUpRow(catalog.byId[phantomId(PHANTOM_KEYS[0], "standard")]), true);
   assert.equal(isRankUpRow(makeRow("soulheart", "soulheart:no-memory", {tier: "major", phantomKey: null})), true);
   assert.equal(isRankUpRow(catalog.byId["soulheart:pure-art"]), false);
+  assert.equal(getReliquaryCapacity(0), 1);
+  assert.equal(getReliquaryCapacity(1), 2);
+  assert.equal(getReliquaryCapacity(2), 5);
+  assert.equal(getReliquaryCapacity(3), 8);
+  assert.equal(getReliquaryCapacity(99), 8);
+  assert.equal(getReliquaryCapacity(-1), 1);
+});
+
+test("reliquary capacity follows Shirail's rank", () => {
+  const state = createEmptyState(catalog, {migrated: true});
+  assert.equal(deriveState(catalog, state).remnant.capacity, 1);
+  for (const tier of RANK_TIERS) {
+    const id = phantomId("animender", tier);
+    state.items[id].status = "used";
+    state.items[id].usedFor = {type: "phantom", phantomKey: "animender", tier, hp: TIERS[tier].hp};
+    const expected = {standard: 2, greater: 5, major: 8}[tier];
+    assert.equal(deriveState(catalog, state).remnant.capacity, expected);
+  }
 });

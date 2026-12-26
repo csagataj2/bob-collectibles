@@ -2,7 +2,7 @@
   "id": "bob-collectibles",
   "title": "Bastion of Blasphemies Collectibles",
   "description": "An unofficial companion module for Pathfinder: Bastion of Blasphemies. Replaces the Campaign Manager's Special Items tab with an item-by-item collectibles ledger, a phantom soulheart board, an ending-readiness dashboard, boon tracking, and table automation for pickups, rewards, effects, and milestones. Requires the PF2e system and the Bastion of Blasphemies module.",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "authors": [
     {
       "name": "csagataj2",
@@ -12,7 +12,7 @@
   ],
   "url": "https://github.com/csagataj2/bob-collectibles",
   "manifest": "https://github.com/csagataj2/bob-collectibles/releases/latest/download/module.json",
-  "download": "https://github.com/csagataj2/bob-collectibles/releases/download/v1.0.2/bob-collectibles.zip",
+  "download": "https://github.com/csagataj2/bob-collectibles/releases/download/v1.1.0/bob-collectibles.zip",
   "license": "https://github.com/csagataj2/bob-collectibles/blob/main/LICENSE",
   "readme": "https://github.com/csagataj2/bob-collectibles/blob/main/README.md",
   "bugs": "https://github.com/csagataj2/bob-collectibles/issues",

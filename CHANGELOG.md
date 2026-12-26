@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 - 2026-12-26
+
+- Added rules-aware Reliquary automation for Vile Remnants:
+  - Storage requires Shirail rescued and the Maiserene Church home restored in the Campaign Manager.
+  - Storage capacity follows Shirail's rank: 1 at rank 0, 2 at rank 1, 5 at rank 2, and 8 at rank 3.
+  - Storing moves the tagged Vile Remnant item into the existing Reliquary loot actor; Take back prompts for a party carrier and moves the item to that character.
+  - One-step Undo reverses both ledger state and physical item moves.
+- Added automatic ledger sync for manual player drag/drop into or out of the Reliquary loot actor, in either add/remove event order, including delete-only timeout handling and over-capacity/unavailable warnings.
+- Added a Reliquary status/capacity line to the remnant banner and blocked-storage hints on carried remnant rows.
+
 ## 1.0.2 - 2026-12-24
 
 - Rank-up soulhearts now follow the Soulheart rules: any standard, greater, or major soulheart can bolster any Maiserene phantom currently at rank 0, 1, or 2. The phantom named in a soulheart's memory is informational only.

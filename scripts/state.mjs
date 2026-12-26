@@ -4,6 +4,7 @@ import {
   ITEM_STATUSES,
   PHANTOM_KEYS,
   RANK_TIERS,
+  RELIQUARY_CAPACITY,
   TIERS
 } from "./constants.mjs";
 
@@ -233,6 +234,13 @@ export function isRankUpRow(row) {
   return row?.category === "soulheart" && RANK_TIERS.includes(row.tier);
 }
 
+/** Maximum number of vile remnants Shirail can hide in the reliquary at her rank. */
+export function getReliquaryCapacity(rank) {
+  const numeric = Number(rank);
+  const index = Number.isFinite(numeric) ? Math.max(0, Math.min(RELIQUARY_CAPACITY.length - 1, Math.trunc(numeric))) : 0;
+  return RELIQUARY_CAPACITY[index];
+}
+
 /**
  * Derive all progress, phantom ranks, milestones and ending readiness from state.
  * @param {object} catalog
@@ -363,6 +371,7 @@ export function deriveState(catalog, state) {
   for (const phantom of Object.values(phantoms)) {
     phantom.nextTier = getNextTier(phantom.rank);
   }
+  const reliquaryCapacity = getReliquaryCapacity(phantoms.animender?.rank ?? 0);
 
   const angelicFound = angelic.found > 0 || angelic.used > 0;
   const angelicAvailable = angelic.found > 0;
@@ -387,6 +396,8 @@ export function deriveState(catalog, state) {
     gear,
     remnant: {
       ...remnant,
+      capacity: reliquaryCapacity,
+      overCapacity: remnant.stored > reliquaryCapacity,
       bossDefeated,
       ready: remnantPathReady,
       complete: remnantPathComplete

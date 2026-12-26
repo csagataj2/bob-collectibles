@@ -70,7 +70,13 @@ The **Phantoms** view presents each of the six Maiserene phantoms as a three-ste
 
 - Vile remnants move through **Not found → Carried → Reliquary / Lost**, or become **Combined**.
 - The remnant banner shows how many remnants are carried and reminds the GM of the carrier penalty and the non-cumulative bonus against other curses. It does not auto-apply these to saves because which saves qualify is a GM call.
-- **Combine into Whispering Remnant** becomes available only when all eight remnants are held (carried or in the reliquary). It consumes all tagged remnant items, marks every remnant entry combined, and cannot be undone by splitting; one-step undo is still available immediately.
+- **Reliquary storage** follows the Adventure Toolbox rules:
+  - The panel **Reliquary** action is available only while Shirail is rescued and her Maiserene Church home is marked restored in the Campaign Manager.
+  - Shirail can hide **1 remnant at rank 0, 2 at rank 1, 5 at rank 2, and 8 at rank 3**. The banner shows `Reliquary stored / capacity` and blocks panel storage when full.
+  - Storing moves the tagged physical Vile Remnant into the existing **Reliquary** loot actor; taking it back opens a party-carrier prompt, moves the item into that character's inventory, and sets the ledger carrier to them. One-step Undo reverses both state and item moves.
+  - If a player manually drags a tagged remnant into or out of the Reliquary loot actor, the ledger follows the physical move automatically (including either add/remove event order). Manual transfers are treated as physical truth and clear any stale Undo; if they exceed capacity or happen while the church is not restored, the banner shows an over-capacity/unavailable warning.
+  - Reliquary token visibility, discovery, damage, and repair remain GM-managed; the module never changes the scene token's hidden state.
+- **Combine into Whispering Remnant** becomes available only when all eight remnants are held (carried or in the reliquary). It consumes all tagged remnant items, including those inside the Reliquary actor, marks every remnant entry combined, and cannot be undone by splitting; one-step undo is still available immediately.
 - After combining, choose who carries the whispering remnant. **Cast into the Soul Vortex** becomes available after Caydserris is marked defeated and completes the remnant route on the ending board.
 
 ### Ending readiness
@@ -152,7 +158,8 @@ The tools menu's **Sync party effects** works regardless of the effect setting. 
 ## Automation notes and limits
 
 - **Physical item removal** happens only for tagged collectible items when you confirm using a soulheart, returning artwork, installing a gear, combining remnants, or using the angelic soulheart for Defy Charg. Untagged items are left in inventories; use drag-and-drop to tag them.
-- **Reliquary and lost states** are ledger-only. Storing a remnant or marking it lost does not delete a physical item; taking it back or recovering it sets the entry to carried with no carrier selected.
+- **Reliquary storage** moves tagged remnants into the existing Reliquary loot actor and back to a chosen party carrier. If no tagged physical remnant can be found, the ledger still updates with a warning (and panel storage creates a tagged remnant from the source template when available). Manual drags into/out of the Reliquary actor sync the ledger automatically, but an untagged remnant cannot be matched to a specific ledger row until it is tagged.
+- **Lost state** remains ledger-only: marking a remnant lost does not delete a physical item; recovering it sets the entry to carried with no carrier selected.
 - **Bonus HP** is applied through PF2e effect rule elements, so it follows the actor's HP derivation. Removing the effect manually clears the bonus; **Sync party effects** restores it.
 - **Boon effects** carry original reminder text and are not rules-enforced. Converting a failed Diplomacy check into a critical success, or deciding when to add Pharasma's +2 status bonus, remains a player/GM action. Mark the boon used in the tracker afterwards.
 - **Minor boons cannot be re-opened** from the boon panel after being marked used except through one-step Undo immediately afterwards.

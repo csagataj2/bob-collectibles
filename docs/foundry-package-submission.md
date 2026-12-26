@@ -9,7 +9,7 @@ This checklist is for the repository owner when submitting the module to the Fou
 - **Author:** csagataj2
 - **Repository URL:** https://github.com/csagataj2/bob-collectibles
 - **Latest Manifest URL:** https://github.com/csagataj2/bob-collectibles/releases/latest/download/module.json
-- **Version:** `1.0.2` (tag `v1.0.2`)
+- **Version:** `1.1.0` (tag `v1.1.0`)
 - **License:** MIT (original module code only)
 - **Foundry compatibility:** minimum `14.368`, verified `14`, maximum `14`
 - **Required system:** `pf2e`, minimum `8.6.1`
@@ -30,7 +30,7 @@ Suggested short description:
 ## Steps
 
 1. Create the public GitHub repository `csagataj2/bob-collectibles` and push the `main` branch.
-2. Create and push tag `v1.0.2`. The release workflow runs unit tests and publishes `bob-collectibles.zip` plus the release `module.json`.
+2. Create and push tag `v1.1.0`. The release workflow runs unit tests and publishes `bob-collectibles.zip` plus the release `module.json`.
 3. Add the Foundry account's **Package Release Token** as the `FOUNDRY_RELEASE_TOKEN` secret in the repository (Settings → Secrets and variables → Actions). The token cannot be read or copied from another repository's secret store.
 4. Submit the package via https://foundryvtt.com/packages/submit using the manifest URL above, or re-run the release workflow after the secret is set.
 5. Future version tags (`v*`) will test, build, publish the GitHub release, and notify the Foundry package API when the secret is present.
