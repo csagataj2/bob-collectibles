@@ -579,6 +579,15 @@ class CollectiblesController {
 
     await this.renderPanel(app);
     this.syncHeight(app);
+    this.#settleHeight(app);
+  }
+
+  #settleHeight(app) {
+    for (const delay of [0, 120, 350]) {
+      window.setTimeout(() => {
+        if (app?.id === MANAGER_ID && app.element?.isConnected) this.syncHeight(app);
+      }, delay);
+    }
   }
 
   refreshOpenManager() {
@@ -618,7 +627,9 @@ class CollectiblesController {
       ? Math.max(entry.baseHeight, Math.min(entry.baseHeight * 2, Math.max(640, window.innerHeight - 60)))
       : entry.baseHeight;
     const current = app.element.getBoundingClientRect().height;
-    if (Math.abs(current - target) > 1) app.setPosition({height: target});
+    const positionHeight = Number(app.position?.height);
+    const alreadySized = Number.isFinite(positionHeight) && Math.abs(positionHeight - target) <= 1;
+    if (Math.abs(current - target) > 1 && !alreadySized) app.setPosition({height: target});
   }
 
   async renderPanel(app) {

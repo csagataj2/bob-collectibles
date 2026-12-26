@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 - 2026-12-26
+
+- Fixed the Campaign Manager opening at half height when reopened from the **Open Campaign Manager** macro while **Special Items** was the last active tab. The height is now re-applied after Foundry's saved window position and companion panel sizing finish.
+- Kept Research, Special Items, and base tabs sized correctly when switching or reopening the Campaign Manager.
+
 ## 1.2.0 - 2026-12-26
 
 - Synced phantom ranks to the official Bastion phantom NPC actors' **Physical Manifestation → Support Rank** toggle:
