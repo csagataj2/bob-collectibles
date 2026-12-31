@@ -623,6 +623,11 @@ class CollectiblesController {
       return;
     }
 
+    if (!isTall) {
+      if (app.position.height !== "auto") app.setPosition({ height: "auto" });
+      return;
+    }
+
     const target = isTall
       ? Math.max(entry.baseHeight, Math.min(entry.baseHeight * 2, Math.max(640, window.innerHeight - 60)))
       : entry.baseHeight;
