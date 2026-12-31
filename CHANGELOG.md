@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 - 2026-12-31
+
+- Allowed the Campaign Manager window to resize itself normally when viewing tabs other than **Collectibles**.
+
 ## 1.2.1 - 2026-12-26
 
 - Fixed the Campaign Manager opening at half height when reopened from the **Open Campaign Manager** macro while **Special Items** was the last active tab. The height is now re-applied after Foundry's saved window position and companion panel sizing finish.
